@@ -13,12 +13,24 @@ import {
 } from "../../mock/mockFromRequest";
 import { responseText, type RawBody } from "@/shared/http/bodyContent";
 import { toCurl, toFetch } from "./copyAs";
+import { describeBodyReadError } from "./bodyReadError";
 
 export type CopyKind = "url" | "curl" | "fetch" | "response" | "base64";
 
 interface BodyReaders {
   fetchResponse: (entry: NetworkEntry) => Promise<RawBody | null>;
   fetchPayload: (entry: NetworkEntry) => Promise<string | null>;
+}
+
+interface PayloadRead {
+  body: string | null;
+  lost: unknown;
+}
+
+interface CopyText {
+  text: string;
+  /** Why the request body is missing from a cURL or fetch copy; null when nothing was lost. */
+  lost: unknown;
 }
 
 const COPY_DONE: Record<CopyKind, string> = {
@@ -37,29 +49,34 @@ export function useRequestActions(readers: BodyReaders) {
   const busy = ref(false);
   const canMock = router.hasRoute("network-mock");
 
-  async function payloadOrNull(entry: NetworkEntry): Promise<string | null> {
+  async function readPayload(entry: NetworkEntry): Promise<PayloadRead> {
     try {
-      return await readers.fetchPayload(entry);
-    } catch {
-      return null;
+      return { body: await readers.fetchPayload(entry), lost: null };
+    } catch (error) {
+      return { body: null, lost: error };
     }
   }
 
-  async function textFor(entry: NetworkEntry, kind: CopyKind): Promise<string | null> {
-    if (kind === "url") return entry.url;
-    if (kind === "curl") return toCurl(entry, await payloadOrNull(entry));
-    if (kind === "fetch") return toFetch(entry, await payloadOrNull(entry));
+  async function textFor(entry: NetworkEntry, kind: CopyKind): Promise<CopyText | null> {
+    if (kind === "url") return { text: entry.url, lost: null };
+    if (kind === "curl" || kind === "fetch") {
+      const { body, lost } = await readPayload(entry);
+      return { text: kind === "curl" ? toCurl(entry, body) : toFetch(entry, body), lost };
+    }
     const body = await readers.fetchResponse(entry);
     if (!body) return null;
-    if (kind === "base64") return body.base64Encoded ? body.body : utf8ToBase64(body.body);
-    return responseText(body, entry.mimeType);
+    if (kind === "base64") {
+      return { text: body.base64Encoded ? body.body : utf8ToBase64(body.body), lost: null };
+    }
+    const text = responseText(body, entry.mimeType);
+    return text === null ? null : { text, lost: null };
   }
 
   async function copy(entry: NetworkEntry, kind: CopyKind) {
     busy.value = true;
     try {
-      const text = await textFor(entry, kind);
-      if (text === null) {
+      const copied = await textFor(entry, kind);
+      if (copied === null) {
         toast("Nothing to copy", {
           description:
             kind === "response"
@@ -68,8 +85,15 @@ export function useRequestActions(readers: BodyReaders) {
         });
         return;
       }
-      await navigator.clipboard.writeText(text);
-      toast(COPY_DONE[kind]);
+      await navigator.clipboard.writeText(copied.text);
+      if (copied.lost === null) {
+        toast(COPY_DONE[kind]);
+        return;
+      }
+      const problem = describeBodyReadError(copied.lost, "request");
+      toast.warning(`${COPY_DONE[kind]}, without its body`, {
+        description: `${problem.title}. ${problem.text ?? ""}`.trim(),
+      });
     } catch (error) {
       toast.error("Could not copy", { description: String(error) });
     } finally {

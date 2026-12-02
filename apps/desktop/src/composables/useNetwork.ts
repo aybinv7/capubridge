@@ -6,6 +6,7 @@ import { NetworkDomain } from "@capubridge/cdp-protocol";
 import type { CDPClient } from "@capubridge/cdp-protocol";
 import type { CDPTarget } from "@/types/cdp.types";
 import type { NetworkEntry, NetworkResourceType } from "@/types/network.types";
+import { NETWORK_CAPTURE_BUFFERS } from "@/lib/network-capture-buffers";
 import { finishedSizes } from "./networkSizes";
 
 const initialRetryDelay = 500;
@@ -268,11 +269,7 @@ export function useNetwork() {
       activeTargetId = nextTarget.id;
       attachListeners(client, domain, nextTarget.id);
       const [networkEnable] = await Promise.allSettled([
-        domain.enable({
-          maxTotalBufferSize: 16 * 1024 * 1024,
-          maxResourceBufferSize: 2 * 1024 * 1024,
-          maxPostDataSize: 64 * 1024,
-        }),
+        domain.enable(NETWORK_CAPTURE_BUFFERS),
         client.send("Page.enable", {}),
       ]);
       if (networkEnable.status === "rejected") {

@@ -7,6 +7,7 @@ import DetailsState from "@/shared/http/DetailsState.vue";
 import { responseContent, type RawBody } from "@/shared/http/bodyContent";
 import { useBodyContent } from "@/shared/http/useBodyContent";
 import { NETWORK_WRAP_KEY } from "./bodyViewer";
+import { describeBodyReadError } from "./bodyReadError";
 
 const props = defineProps<{
   entry: NetworkEntry;
@@ -25,7 +26,9 @@ const { content, formatting } = useBodyContent(
   (raw) => raw.body.length,
   (raw) => responseContent(raw, props.entry.mimeType),
 );
-const errorText = computed(() => (props.error ? String(props.error) : null));
+const problem = computed(() =>
+  props.error ? describeBodyReadError(props.error, "response") : null,
+);
 </script>
 
 <template>
@@ -45,12 +48,12 @@ const errorText = computed(() => (props.error ? String(props.error) : null));
   />
   <DetailsState v-else-if="props.loading && !props.body" loading title="Reading the response" />
   <DetailsState
-    v-else-if="errorText"
+    v-else-if="problem"
     tone="error"
-    title="The app did not hand over this response"
-    text="Reload the page to capture it again."
-    :detail="errorText"
-    action-label="Try again"
+    :title="problem.title"
+    :text="problem.text"
+    :detail="problem.detail"
+    :action-label="problem.retryable ? 'Try again' : undefined"
     @action="emit('retry')"
   />
   <DetailsState v-else-if="formatting" loading title="Formatting the response" />

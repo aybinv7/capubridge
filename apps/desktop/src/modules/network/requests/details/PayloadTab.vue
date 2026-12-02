@@ -11,6 +11,7 @@ import { findHeader } from "./cookies";
 import { queryParameters } from "./queryParameters";
 import { useBodyContent } from "@/shared/http/useBodyContent";
 import { NETWORK_WRAP_KEY } from "./bodyViewer";
+import { describeBodyReadError } from "./bodyReadError";
 
 const props = defineProps<{
   entry: NetworkEntry;
@@ -33,7 +34,9 @@ const { content, formatting } = useBodyContent(
   (text) => text.length,
   (text) => payloadContent(text, findHeader(props.entry.requestHeaders, "content-type")),
 );
-const errorText = computed(() => (props.error ? String(props.error) : null));
+const problem = computed(() =>
+  props.error ? describeBodyReadError(props.error, "request") : null,
+);
 </script>
 
 <template>
@@ -60,11 +63,12 @@ const errorText = computed(() => (props.error ? String(props.error) : null));
         title="Reading the body"
       />
       <DetailsState
-        v-else-if="errorText"
+        v-else-if="problem"
         tone="error"
-        title="The app did not hand over this body"
-        :detail="errorText"
-        action-label="Try again"
+        :title="problem.title"
+        :text="problem.text"
+        :detail="problem.detail"
+        :action-label="problem.retryable ? 'Try again' : undefined"
         @action="emit('retry')"
       />
       <DetailsState v-else-if="formatting" loading title="Formatting the body" />

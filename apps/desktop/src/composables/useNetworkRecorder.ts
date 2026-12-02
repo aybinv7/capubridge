@@ -1,4 +1,5 @@
 import type { CDPClient } from "@capubridge/cdp-protocol";
+import { NETWORK_CAPTURE_BUFFERS } from "@/lib/network-capture-buffers";
 import type { useSessionWriter } from "./useSessionWriter";
 import type { NetworkCapuTiming } from "@/types/replay.types";
 
@@ -138,7 +139,7 @@ export function useNetworkRecorder(client: CDPClient, writer: Writer) {
   }
 
   async function start() {
-    await client.send("Network.enable", { maxPostDataSize: 65536 });
+    await client.send("Network.enable", { ...NETWORK_CAPTURE_BUFFERS });
 
     unsubs.push(
       client.on("Network.requestWillBeSent", (raw: unknown) => {
