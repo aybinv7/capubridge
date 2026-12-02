@@ -6,6 +6,7 @@ pub mod cdp_proxy;
 pub mod chrome;
 pub mod debuggable;
 pub mod emulator;
+pub mod feedback;
 pub mod file_bytes;
 pub mod files;
 pub(crate) mod files_parse;

@@ -1,5 +1,8 @@
+import type { VNode } from "vue";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { dismiss, forgetToast, toast, toastEntries } from "@/lib/toast";
+import { appErrorSnapshot, clearAppErrors } from "@/lib/diagnostics/appErrors";
+import { listenForReports } from "@/lib/diagnostics/reportRequests";
 
 describe("the app's toasts", () => {
   beforeEach(() => {
@@ -43,5 +46,44 @@ describe("the app's toasts", () => {
     await Promise.resolve();
     const open = toastEntries.value.filter((entry) => entry.open && entry.id === id);
     expect(open[0]?.title).toBe("Read 3");
+  });
+});
+
+describe("error toasts and problem reports", () => {
+  beforeEach(() => {
+    toastEntries.value = [];
+    clearAppErrors();
+  });
+
+  test("an error toast is kept for reports", () => {
+    toast.error("Could not copy", { description: "Denied" });
+    expect(appErrorSnapshot().at(-1)).toMatchObject({
+      source: "toast",
+      message: "Could not copy",
+      detail: "Denied",
+    });
+  });
+
+  test("offers Report with the error attached while the dialog listens", () => {
+    const requests: unknown[] = [];
+    const stop = listenForReports((request) => requests.push(request));
+    toast.error("Could not copy", { description: "Denied" });
+    const body = toastEntries.value[0]?.text as VNode;
+    const buttons = (body.children as VNode[])[1].children as Array<VNode | null>;
+    const report = buttons[1];
+    (report!.props as { onClick: (event: unknown) => void }).onClick({}); // the Report button exists: a listener was registered
+    stop();
+    expect(requests).toEqual([
+      { kind: "bug", error: { title: "Could not copy", detail: "Denied" } },
+    ]);
+  });
+
+  test("keeps a toast's own second button", () => {
+    const stop = listenForReports(() => {});
+    toast.error("Failed", { cancel: { label: "Undo", onClick: () => {} } });
+    stop();
+    const body = toastEntries.value[0]?.text as VNode;
+    const buttons = (body.children as VNode[])[1].children as Array<VNode | null>;
+    expect((buttons[1]!.children as { default: () => string }).default()).toBe("Undo"); // the toast passed its own cancel button
   });
 });

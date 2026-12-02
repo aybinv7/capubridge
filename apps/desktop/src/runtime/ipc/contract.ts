@@ -1,6 +1,7 @@
 import type { ConnectionCommandMap } from "@/runtime/ipc/contracts/connection";
 import type { AutomationCommandMap } from "@/runtime/ipc/contracts/automation";
 import type { DeviceCommandMap } from "@/runtime/ipc/contracts/device";
+import type { FeedbackCommandMap } from "@/runtime/ipc/contracts/feedback";
 import type { IpcCommand } from "@/runtime/ipc/contracts/common";
 import type { McpCommandMap } from "@/runtime/ipc/contracts/mcp";
 import type { MirrorCommandMap } from "@/runtime/ipc/contracts/mirror";
@@ -23,6 +24,7 @@ export interface IpcCommandMap
     MockCommandMap,
     McpCommandMap,
     UpdaterCommandMap,
+    FeedbackCommandMap,
     WirelessCommandMap {}
 
 export type IpcCommandName = keyof IpcCommandMap;
@@ -211,6 +213,8 @@ export const IPC_COMMAND_NAMES = [
   "local_webview_set_bounds",
   "updater_check",
   "updater_install",
+  "feedback_environment",
+  "feedback_save_report",
   "mcp_get_status",
   "mcp_set_enabled",
   "mcp_set_port",

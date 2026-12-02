@@ -1,6 +1,9 @@
 import { h, markRaw, shallowRef, type Component, type VNodeChild } from "vue";
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-vue-next";
 import { Button, Spinner } from "@capubridge/cladd";
+import { recordAppError } from "@/lib/diagnostics/appErrors";
+import { plainText } from "@/lib/diagnostics/errorText";
+import { canReport, requestReport } from "@/lib/diagnostics/reportRequests";
 
 /** A toast as Cladd draws it, plus the key the list renders by. */
 export interface AppToastEntry {
@@ -118,7 +121,29 @@ function closeEntries(match: (entry: AppToastEntry) => boolean) {
   if (changed) toastEntries.value = next;
 }
 
-function show(kind: Kind, title: VNodeChild, options?: ToastOptions): ToastId {
+/**
+ * Keeps an error toast for problem reports and, when the report dialog is listening and the
+ * toast has no second button, offers "Report" with the error already attached.
+ */
+function reportable(
+  title: VNodeChild,
+  options: ToastOptions | undefined,
+): ToastOptions | undefined {
+  const titleText = plainText(title) ?? "An error was shown";
+  const detail = plainText(options?.description) ?? undefined;
+  recordAppError("toast", titleText, detail);
+  if (!canReport() || options?.cancel) return options;
+  return {
+    ...options,
+    cancel: {
+      label: "Report",
+      onClick: () => requestReport({ kind: "bug", error: { title: titleText, detail } }),
+    },
+  };
+}
+
+function show(kind: Kind, title: VNodeChild, givenOptions?: ToastOptions): ToastId {
+  const options = kind === "error" ? reportable(title, givenOptions) : givenOptions;
   const id = options?.id ?? nextKey();
   closeEntries((entry) => entry.id === id);
   const key = nextKey();

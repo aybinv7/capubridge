@@ -7,6 +7,7 @@ import router from "@/router";
 import { useSessionStore } from "@/stores/session.store";
 import { useThemeStore } from "@/stores/theme.store";
 import { runsInsidePreview } from "@/lib/preview-origin";
+import { installErrorCapture } from "@/lib/diagnostics/errorCapture";
 
 function start() {
   const app = createApp(App);
@@ -33,14 +34,7 @@ function start() {
   const sessionStore = useSessionStore(pinia);
   void sessionStore.initialize();
 
-  app.config.errorHandler = (err, _instance, info) => {
-    console.error("[vue:error]", info, err);
-  };
-
-  window.addEventListener("unhandledrejection", (event) => {
-    console.error("[unhandled-rejection]", event.reason);
-    event.preventDefault();
-  });
+  installErrorCapture(app, router);
 
   window.addEventListener("beforeunload", () => {
     void sessionStore.dispose();

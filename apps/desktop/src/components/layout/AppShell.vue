@@ -13,6 +13,7 @@ import { useCoreCommands } from "@/app/useCoreCommands";
 import { useContextCommands } from "@/app/useContextCommands";
 import { useRouteCommands } from "@/app/useRouteCommands";
 import ShellAppActions from "@/modules/app/ShellAppActions.vue";
+import { FeedbackHost } from "@/modules/feedback/public";
 import { useReloadShortcut } from "@/app/useReloadShortcut";
 import { useTimelineReveals } from "@/app/useTimelineReveals";
 import { useThisPcRoutes } from "@/app/useThisPcRoutes";
@@ -334,4 +335,5 @@ onUnmounted(() => {
 
   <CommandPalette />
   <ShellAppActions />
+  <FeedbackHost />
 </template>

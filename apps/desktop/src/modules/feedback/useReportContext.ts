@@ -1,0 +1,58 @@
+import { shallowRef } from "vue";
+import router from "@/router";
+import { appErrorSnapshot } from "@/lib/diagnostics/appErrors";
+import { breadcrumbSnapshot } from "@/lib/diagnostics/breadcrumbs";
+import { invokeCommand, type FeedbackEnvironment } from "@/runtime/ipc";
+import { useConsoleStore } from "@/stores/console.store";
+import { useDevicesStore } from "@/stores/devices.store";
+import { useTargetsStore } from "@/stores/targets.store";
+import { useNetworkStore } from "@/modules/network/public";
+import type { ReportSnapshot } from "./reportModel";
+import { consoleSection, deviceFacts, failedRequestsSection } from "./reportSections";
+
+/**
+ * Reads what a report can carry. The snapshot is taken when the dialog opens, so the report
+ * describes the moment of the problem and later traffic does not re-render the dialog.
+ */
+export function useReportContext() {
+  const consoleStore = useConsoleStore();
+  const devices = useDevicesStore();
+  const targets = useTargetsStore();
+  const network = useNetworkStore();
+
+  const environment = shallowRef<FeedbackEnvironment | null>(null);
+  const environmentError = shallowRef<string | null>(null);
+  let environmentRequest: Promise<void> | null = null;
+
+  function loadEnvironment(): Promise<void> {
+    environmentRequest ??= invokeCommand("feedback_environment")
+      .then((facts) => {
+        environment.value = facts;
+        environmentError.value = null;
+      })
+      .catch((error: unknown) => {
+        environmentError.value = String(error);
+        environmentRequest = null;
+      });
+    return environmentRequest;
+  }
+
+  function takeSnapshot(): ReportSnapshot {
+    const target = targets.selectedTarget;
+    const route = router.currentRoute.value;
+    return {
+      takenAt: Date.now(),
+      screen: {
+        name: typeof route.name === "string" ? route.name : route.path,
+        path: route.path,
+      },
+      device: deviceFacts(devices.selectedDevice ?? null, target),
+      appErrors: appErrorSnapshot(),
+      steps: breadcrumbSnapshot(),
+      console: target ? consoleSection(consoleStore.entries, consoleStore.exceptions) : null,
+      failedRequests: failedRequestsSection(network.allEntries),
+    };
+  }
+
+  return { environment, environmentError, loadEnvironment, takeSnapshot };
+}

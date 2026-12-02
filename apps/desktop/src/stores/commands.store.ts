@@ -5,6 +5,7 @@ import type { Command } from "@/lib/commands/types";
 import { resolveKeydown, type SequenceState } from "@/lib/commands/dispatch";
 import { isEditableTarget } from "@/lib/commands/editable";
 import { readPersisted, writePersisted } from "@/lib/persisted";
+import { recordBreadcrumb } from "@/lib/diagnostics/breadcrumbs";
 import {
   MAX_RECENT_APPS,
   MAX_RECENT_COMMANDS,
@@ -85,6 +86,7 @@ export const useCommandsStore = defineStore("commands", () => {
 
   async function run(command: Command) {
     remember(command.id);
+    if (command.id !== "view.palette") recordBreadcrumb("command", command.title);
     try {
       await command.run();
     } catch (error) {

@@ -1,4 +1,5 @@
 mod adb_runtime;
+mod app_log;
 pub mod automation;
 mod blocking;
 mod commands;
@@ -26,6 +27,7 @@ use commands::chrome::{
 };
 use commands::debuggable::adb_list_debuggable_packages;
 use commands::emulator::{emulator_launch_avd, emulator_list_avds, emulator_stop_avd};
+use commands::feedback::{feedback_environment, feedback_save_report};
 use commands::file_bytes::adb_read_file_bytes;
 use commands::files::{
     adb_delete_file, adb_list_dir, adb_open_file, adb_open_file_picker, adb_pull_file,
@@ -167,14 +169,7 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .on_page_load(|webview, _payload| webview_settings::disable_browser_shortcuts(webview))
         .setup(move |app| {
-            if cfg!(debug_assertions) {
-                app.handle().plugin(
-                    tauri_plugin_log::Builder::default()
-                        .level(log::LevelFilter::Info)
-                        .level_for("adb_client", log::LevelFilter::Off)
-                        .build(),
-                )?;
-            }
+            app.handle().plugin(app_log::plugin())?;
 
             commands::opfs_local_copies::sweep_at_start(app.handle());
 
@@ -437,6 +432,8 @@ pub fn run() {
             local_webview_set_bounds,
             updater_check,
             updater_install,
+            feedback_environment,
+            feedback_save_report,
             mcp_get_status,
             mcp_set_enabled,
             mcp_set_port,
