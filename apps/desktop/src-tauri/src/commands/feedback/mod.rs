@@ -116,7 +116,7 @@ pub async fn feedback_environment(app: AppHandle) -> Result<FeedbackEnvironment,
 }
 
 #[tauri::command]
-pub fn feedback_upload_target() -> FeedbackUploadTarget {
+pub async fn feedback_upload_target() -> FeedbackUploadTarget {
     upload::target()
 }
 

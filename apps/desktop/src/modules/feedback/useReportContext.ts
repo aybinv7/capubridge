@@ -6,7 +6,7 @@ import { invokeCommand, type FeedbackEnvironment, type FeedbackUploadTarget } fr
 import { useConsoleStore } from "@/stores/console.store";
 import { useDevicesStore } from "@/stores/devices.store";
 import { useTargetsStore } from "@/stores/targets.store";
-import { useNetworkStore } from "@/modules/network/public";
+import { useNetworkSnapshot } from "@/composables/useNetworkSnapshot";
 import type { ReportSnapshot } from "./reportModel";
 import { consoleSection, deviceFacts, failedRequestsSection } from "./reportSections";
 
@@ -18,7 +18,7 @@ export function useReportContext() {
   const consoleStore = useConsoleStore();
   const devices = useDevicesStore();
   const targets = useTargetsStore();
-  const network = useNetworkStore();
+  const network = useNetworkSnapshot();
 
   const environment = shallowRef<FeedbackEnvironment | null>(null);
   const environmentError = shallowRef<string | null>(null);
@@ -65,7 +65,7 @@ export function useReportContext() {
       appErrors: appErrorSnapshot(),
       steps: breadcrumbSnapshot(),
       console: target ? consoleSection(consoleStore.entries, consoleStore.exceptions) : null,
-      failedRequests: failedRequestsSection(network.allEntries),
+      failedRequests: failedRequestsSection(network.entries()),
     };
   }
 
