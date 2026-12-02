@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 
+use super::failure_log::{retry_interval, RepeatedFailure};
 use crate::commands::adb::adb_shell_command_inner;
 
 /// First uid of an app (Android `FIRST_APPLICATION_UID`); uids below are system ones.
@@ -165,29 +166,73 @@ pub(crate) struct IdentityResolver {
     nudge: Sender<()>,
 }
 
-fn refresh_packages(serial: &str, directory: &Mutex<ProcessDirectory>) {
-    match adb_shell_command_inner(serial, "pm list packages -U") {
-        Ok(output) => directory.lock().set_packages(parse_package_uids(&output)),
-        Err(error) => log::warn!("[logcat] package list failed for {serial}: {error}"),
+/// One periodic refresh: when it last ran and how many times in a row it failed. A failing
+/// refresh retries less and less often (the device is usually gone) and logs through
+/// [`RepeatedFailure`], so a missing phone costs a few lines instead of one a second.
+struct Refresh {
+    what: &'static str,
+    base: Duration,
+    at: Instant,
+    failure: RepeatedFailure,
+}
+
+impl Refresh {
+    fn new(what: &'static str, base: Duration) -> Self {
+        Self {
+            what,
+            base,
+            at: Instant::now(),
+            failure: RepeatedFailure::default(),
+        }
+    }
+
+    fn due(&self, now: Instant) -> bool {
+        now.duration_since(self.at) >= retry_interval(self.base, self.failure.failures())
+    }
+
+    fn record(&mut self, serial: &str, outcome: Result<(), String>) {
+        self.at = Instant::now();
+        match outcome {
+            Ok(()) => {
+                let what = format!("[logcat] {} for {serial}", self.what);
+                if let Some(line) = self.failure.succeeded(&what) {
+                    log::info!("{line}");
+                }
+            }
+            Err(detail) => {
+                let what = format!("[logcat] {} failed for {serial}", self.what);
+                if let Some(line) = self.failure.failed(self.at, &what, &detail) {
+                    log::warn!("{line}");
+                }
+            }
+        }
     }
 }
 
-fn refresh_processes(serial: &str, directory: &Mutex<ProcessDirectory>) {
-    let output = adb_shell_command_inner(serial, "ps -A -o PID,NAME")
-        .ok()
-        .filter(|output| output.contains("PID"))
-        .or_else(|| adb_shell_command_inner(serial, "ps").ok());
-    match output {
-        Some(output) => directory
-            .lock()
-            .merge_processes(parse_process_names(&output)),
-        None => log::warn!("[logcat] process list failed for {serial}"),
-    }
+fn refresh_packages(serial: &str, directory: &Mutex<ProcessDirectory>) -> Result<(), String> {
+    let output = adb_shell_command_inner(serial, "pm list packages -U")?;
+    directory.lock().set_packages(parse_package_uids(&output));
+    Ok(())
 }
 
-fn resolver_loop(serial: String, directory: Arc<Mutex<ProcessDirectory>>, nudges: Receiver<()>) {
-    let mut processes_at = Instant::now();
-    let mut packages_at = Instant::now();
+fn refresh_processes(serial: &str, directory: &Mutex<ProcessDirectory>) -> Result<(), String> {
+    let output = match adb_shell_command_inner(serial, "ps -A -o PID,NAME") {
+        Ok(output) if output.contains("PID") => output,
+        _ => adb_shell_command_inner(serial, "ps")?,
+    };
+    directory
+        .lock()
+        .merge_processes(parse_process_names(&output));
+    Ok(())
+}
+
+fn resolver_loop(
+    serial: String,
+    directory: Arc<Mutex<ProcessDirectory>>,
+    nudges: Receiver<()>,
+    mut processes: Refresh,
+    mut packages: Refresh,
+) {
     loop {
         match nudges.recv_timeout(PROCESS_REFRESH) {
             Ok(()) | Err(RecvTimeoutError::Timeout) => {}
@@ -198,13 +243,12 @@ fn resolver_loop(serial: String, directory: Arc<Mutex<ProcessDirectory>>, nudges
             let directory = directory.lock();
             (directory.wants_processes(), directory.wants_packages())
         };
-        if wants_processes && processes_at.elapsed() >= PROCESS_REFRESH {
-            refresh_processes(&serial, &directory);
-            processes_at = Instant::now();
+        let now = Instant::now();
+        if wants_processes && processes.due(now) {
+            processes.record(&serial, refresh_processes(&serial, &directory));
         }
-        if wants_packages && packages_at.elapsed() >= PACKAGE_REFRESH {
-            refresh_packages(&serial, &directory);
-            packages_at = Instant::now();
+        if wants_packages && packages.due(now) {
+            packages.record(&serial, refresh_packages(&serial, &directory));
         }
     }
 }
@@ -214,15 +258,19 @@ impl IdentityResolver {
     /// on a background thread that ends when the resolver is dropped.
     pub fn start(serial: &str) -> Self {
         let directory = Arc::new(Mutex::new(ProcessDirectory::default()));
-        refresh_packages(serial, &directory);
-        refresh_processes(serial, &directory);
+        let mut packages = Refresh::new("package list", PACKAGE_REFRESH);
+        let mut processes = Refresh::new("process list", PROCESS_REFRESH);
+        packages.record(serial, refresh_packages(serial, &directory));
+        processes.record(serial, refresh_processes(serial, &directory));
 
         let (nudge, nudges) = mpsc::channel();
         let thread_directory = directory.clone();
         let thread_serial = serial.to_string();
         let spawned = std::thread::Builder::new()
             .name(format!("logcat-identity-{serial}"))
-            .spawn(move || resolver_loop(thread_serial, thread_directory, nudges));
+            .spawn(move || {
+                resolver_loop(thread_serial, thread_directory, nudges, processes, packages)
+            });
         if let Err(error) = spawned {
             log::warn!("[logcat] identity refresh thread failed to start: {error}");
         }

@@ -6,6 +6,7 @@ use crate::commands::logcat::adb_stream::{AdbShellStream, LineSplitter, StreamRe
 use crate::commands::logcat::clock::{
     host_now_ms, measure_clock, resume_plan, ClockSample, LogcatCursor, ResumeFilter, ResumeFrom,
 };
+use crate::commands::logcat::failure_log::RepeatedFailure;
 use crate::commands::logcat::identity::IdentityResolver;
 use crate::commands::logcat::leases::LogcatRun;
 use crate::commands::logcat::parse::{classify_line, AssembledEntry, LineAssembler, LogcatLine};
@@ -250,17 +251,25 @@ fn run_loop(serial: String, run: LogcatRun, sink: Arc<dyn LogcatSink>) {
     let mut cursor: Option<LogcatCursor> = None;
     let mut attempt = 0u32;
     let mut dropped_at: Option<Instant> = None;
+    let mut clock_failure = RepeatedFailure::default();
 
     reporter.status(LogcatStreamState::Connecting, 0, None, None, false);
     let identity = IdentityResolver::start(&serial);
     while !run.is_stopped() {
         let device_now = match measure_clock(&serial) {
             Ok(sample) => {
+                let what = format!("[logcat] clock measurement for {serial}");
+                if let Some(line) = clock_failure.succeeded(&what) {
+                    log::info!("{line}");
+                }
                 reporter.clock = Some(sample);
                 Some(host_now_ms() + sample.offset_ms)
             }
             Err(error) => {
-                log::warn!("[logcat] clock measurement failed for {serial}: {error}");
+                let what = format!("[logcat] clock measurement failed for {serial}");
+                if let Some(line) = clock_failure.failed(Instant::now(), &what, &error) {
+                    log::warn!("{line}");
+                }
                 None
             }
         };
