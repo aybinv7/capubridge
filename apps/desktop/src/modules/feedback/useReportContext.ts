@@ -2,7 +2,7 @@ import { shallowRef } from "vue";
 import router from "@/router";
 import { appErrorSnapshot } from "@/lib/diagnostics/appErrors";
 import { breadcrumbSnapshot } from "@/lib/diagnostics/breadcrumbs";
-import { invokeCommand, type FeedbackEnvironment } from "@/runtime/ipc";
+import { invokeCommand, type FeedbackEnvironment, type FeedbackUploadTarget } from "@/runtime/ipc";
 import { useConsoleStore } from "@/stores/console.store";
 import { useDevicesStore } from "@/stores/devices.store";
 import { useTargetsStore } from "@/stores/targets.store";
@@ -24,6 +24,8 @@ export function useReportContext() {
   const environmentError = shallowRef<string | null>(null);
   let environmentRequest: Promise<void> | null = null;
 
+  const uploadTarget = shallowRef<FeedbackUploadTarget | null>(null);
+
   function loadEnvironment(): Promise<void> {
     environmentRequest ??= invokeCommand("feedback_environment")
       .then((facts) => {
@@ -35,6 +37,19 @@ export function useReportContext() {
         environmentRequest = null;
       });
     return environmentRequest;
+  }
+
+  /** Whether sending is on, asked on every open so a fixed setting shows without a reload. */
+  async function loadUploadTarget(): Promise<void> {
+    try {
+      uploadTarget.value = await invokeCommand("feedback_upload_target");
+    } catch (error) {
+      uploadTarget.value = {
+        configured: false,
+        host: null,
+        reason: `this build cannot send reports (${String(error)})`,
+      };
+    }
   }
 
   function takeSnapshot(): ReportSnapshot {
@@ -54,5 +69,12 @@ export function useReportContext() {
     };
   }
 
-  return { environment, environmentError, loadEnvironment, takeSnapshot };
+  return {
+    environment,
+    environmentError,
+    uploadTarget,
+    loadEnvironment,
+    loadUploadTarget,
+    takeSnapshot,
+  };
 }

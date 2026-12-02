@@ -3,7 +3,8 @@ import { acceptHMRUpdate, defineStore } from "pinia";
 import { save } from "@tauri-apps/plugin-dialog";
 import { toast } from "@/lib/toast";
 import type { ReportKind, ReportRequest } from "@/lib/diagnostics/reportRequests";
-import { invokeCommand } from "@/runtime/ipc";
+import { invokeCommand, type FeedbackUploadResult } from "@/runtime/ipc";
+import { reportReference, sentDescription } from "../uploadOutcome";
 import { formatBytes } from "@/shared/format/numbers";
 import { reportKind, type AttachmentKey } from "../reportKinds";
 import {
@@ -32,9 +33,15 @@ export const useReportStore = defineStore("feedback-report", () => {
   const redact = ref(true);
   const snapshot = shallowRef<ReportSnapshot | null>(null);
   const saving = ref(false);
+  const sending = ref(false);
   const saveError = ref<string | null>(null);
 
-  const submittable = computed(() => canSubmit(form) && snapshot.value !== null && !saving.value);
+  const submittable = computed(
+    () => canSubmit(form) && snapshot.value !== null && !saving.value && !sending.value,
+  );
+  const canSend = computed(() => context.uploadTarget.value?.configured === true);
+  const uploadHost = computed(() => context.uploadTarget.value?.host ?? null);
+  const sendOffReason = computed(() => context.uploadTarget.value?.reason ?? null);
 
   function setKind(kind: ReportKind) {
     form.kind = kind;
@@ -53,6 +60,7 @@ export const useReportStore = defineStore("feedback-report", () => {
     snapshot.value = context.takeSnapshot();
     open.value = true;
     void context.loadEnvironment();
+    void context.loadUploadTarget();
   }
 
   function clearError() {
@@ -139,6 +147,51 @@ export const useReportStore = defineStore("feedback-report", () => {
     }
   }
 
+  function announceSent(result: FeedbackUploadResult) {
+    const reference = reportReference(result.sessionId);
+    toast.success("Report sent", {
+      description: sentDescription(result),
+      duration: 10_000,
+      action: {
+        label: "Copy reference",
+        onClick: () => {
+          navigator.clipboard
+            .writeText(reference)
+            .catch((error: unknown) =>
+              toast.info("Could not copy the reference", { description: String(error) }),
+            );
+        },
+      },
+    });
+  }
+
+  /**
+   * Sends the report to the team's Capuchoo as a reported session. A failure keeps the dialog
+   * open with the reason, so the person can retry or save the report as a file instead.
+   */
+  async function sendReport() {
+    const taken = snapshot.value;
+    if (!taken || !submittable.value || !canSend.value) return;
+    saveError.value = null;
+    sending.value = true;
+    try {
+      const result = await invokeCommand("feedback_upload_report", {
+        report: {
+          sections: reportSections(form, context.environment.value, taken, attachments),
+          includeAppLog: attachments.appDiagnostics,
+          redact: redact.value,
+        },
+      });
+      announceSent(result);
+      reset();
+      open.value = false;
+    } catch (error) {
+      saveError.value = `${String(error)} You can still save it as a file.`;
+    } finally {
+      sending.value = false;
+    }
+  }
+
   return {
     open,
     form,
@@ -146,8 +199,12 @@ export const useReportStore = defineStore("feedback-report", () => {
     redact,
     snapshot,
     saving,
+    sending,
     saveError,
     submittable,
+    canSend,
+    uploadHost,
+    sendOffReason,
     environment: context.environment,
     environmentError: context.environmentError,
     setKind,
@@ -156,6 +213,7 @@ export const useReportStore = defineStore("feedback-report", () => {
     clearError,
     copySummary,
     saveReport,
+    sendReport,
   };
 });
 

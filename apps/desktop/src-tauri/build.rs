@@ -18,6 +18,7 @@ fn embed_windows_manifest() {
 }
 
 fn main() {
+    println!("cargo:rerun-if-env-changed=CAPUBRIDGE_REPORT_URL");
     let mut attributes = tauri_build::Attributes::new();
     if targets_windows_msvc() {
         embed_windows_manifest();

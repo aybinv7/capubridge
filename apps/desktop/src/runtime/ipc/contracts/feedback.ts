@@ -26,7 +26,28 @@ export interface FeedbackSaveResult {
   appLogIncluded: boolean;
 }
 
+/** Where reports are sent; not configured in a build without `CAPUBRIDGE_REPORT_URL`. */
+export interface FeedbackUploadTarget {
+  configured: boolean;
+  host: string | null;
+  /** Why sending is off, in words the dialog can show; null when it is on. */
+  reason: string | null;
+}
+
+export type FeedbackUploadInput = Omit<FeedbackReportInput, "path" | "summary">;
+
+export interface FeedbackUploadResult {
+  /** The Capuchoo session id: the report's reference. */
+  sessionId: string;
+  host: string | null;
+  bytes: number;
+  /** Optional parts left out so the report fits the server's limit. */
+  dropped: string[];
+}
+
 export interface FeedbackCommandMap {
   feedback_environment: IpcCommand<undefined, FeedbackEnvironment>;
   feedback_save_report: IpcCommand<{ report: FeedbackReportInput }, FeedbackSaveResult>;
+  feedback_upload_target: IpcCommand<undefined, FeedbackUploadTarget>;
+  feedback_upload_report: IpcCommand<{ report: FeedbackUploadInput }, FeedbackUploadResult>;
 }

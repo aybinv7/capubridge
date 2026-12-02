@@ -27,7 +27,9 @@ use commands::chrome::{
 };
 use commands::debuggable::adb_list_debuggable_packages;
 use commands::emulator::{emulator_launch_avd, emulator_list_avds, emulator_stop_avd};
-use commands::feedback::{feedback_environment, feedback_save_report};
+use commands::feedback::{
+    feedback_environment, feedback_save_report, feedback_upload_report, feedback_upload_target,
+};
 use commands::file_bytes::adb_read_file_bytes;
 use commands::files::{
     adb_delete_file, adb_list_dir, adb_open_file, adb_open_file_picker, adb_pull_file,
@@ -140,17 +142,39 @@ const LOCAL_ENV_FILE: &str = ".env.local";
 /// still wins. A missing file is the normal case and stays quiet; anything else
 /// is surfaced, because a silently ignored malformed file looks exactly like a
 /// key that was never configured.
-fn load_local_env() {
-    match dotenvy::from_filename(LOCAL_ENV_FILE) {
-        Ok(path) => log::info!("loaded environment from {}", path.display()),
-        Err(error) if error.not_found() => {}
-        Err(error) => log::warn!("could not read {LOCAL_ENV_FILE}: {error}"),
+///
+/// A development build also looks beside its own `src-tauri` folder, because
+/// the working directory depends on how the app was launched. The outcome is
+/// returned rather than logged, since this runs before the log is installed.
+fn load_local_env() -> (log::Level, String) {
+    let found = dotenvy::from_filename(LOCAL_ENV_FILE).or_else(|error| {
+        if error.not_found() && cfg!(debug_assertions) {
+            let beside_app = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
+                .join(LOCAL_ENV_FILE);
+            dotenvy::from_path(&beside_app).map(|()| beside_app)
+        } else {
+            Err(error)
+        }
+    });
+    match found {
+        Ok(path) => (
+            log::Level::Info,
+            format!("[env] loaded environment from {}", path.display()),
+        ),
+        Err(error) if error.not_found() => {
+            (log::Level::Info, format!("[env] no {LOCAL_ENV_FILE} found"))
+        }
+        Err(error) => (
+            log::Level::Warn,
+            format!("[env] could not read {LOCAL_ENV_FILE}: {error}"),
+        ),
     }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    load_local_env();
+    let (env_level, env_outcome) = load_local_env();
 
     #[cfg(target_os = "windows")]
     suppress_error_dialogs();
@@ -170,6 +194,8 @@ pub fn run() {
         .on_page_load(|webview, _payload| webview_settings::disable_browser_shortcuts(webview))
         .setup(move |app| {
             app.handle().plugin(app_log::plugin())?;
+            log::log!(env_level, "{env_outcome}");
+            commands::feedback::log_upload_target();
 
             commands::opfs_local_copies::sweep_at_start(app.handle());
 
@@ -434,6 +460,8 @@ pub fn run() {
             updater_install,
             feedback_environment,
             feedback_save_report,
+            feedback_upload_target,
+            feedback_upload_report,
             mcp_get_status,
             mcp_set_enabled,
             mcp_set_port,

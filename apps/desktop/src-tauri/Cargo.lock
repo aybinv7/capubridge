@@ -108,6 +108,7 @@ dependencies = [
  "axum",
  "base64 0.22.1",
  "dotenvy",
+ "flate2",
  "futures-util",
  "getrandom 0.3.4",
  "http",

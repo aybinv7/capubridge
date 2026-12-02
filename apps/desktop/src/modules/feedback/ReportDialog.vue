@@ -24,10 +24,20 @@ const rows = computed(() => (report.snapshot ? attachmentRows(report.snapshot) :
 const environmentLine = computed(() =>
   environmentDetail(report.environment, report.environmentError),
 );
-const saveKeys = bindingTokens("mod+enter");
+const submitKeys = bindingTokens("mod+enter");
+const statusLine = computed(() => {
+  if (report.saveError) return report.saveError;
+  if (report.canSend)
+    return report.uploadHost
+      ? `Goes to ${report.uploadHost}, with what is ticked above.`
+      : "Goes to the team, with what is ticked above.";
+  if (report.sendOffReason)
+    return `Sending is off: ${report.sendOffReason}. Save it and send the file.`;
+  return "Saved as a .zip you send with your message.";
+});
 
 function submit() {
-  void report.saveReport();
+  void (report.canSend ? report.sendReport() : report.saveReport());
 }
 </script>
 
@@ -105,7 +115,7 @@ function submit() {
           <span class="text-2xs text-muted-foreground">Included with the report</span>
           <label
             class="flex cursor-pointer items-center gap-2 text-2xs text-muted-foreground"
-            title="Tokens, passwords, cookies and your home folder are replaced before saving"
+            title="Tokens, passwords, cookies and your home folder are replaced before the report leaves this screen"
           >
             Hide secrets
             <Switch
@@ -138,9 +148,22 @@ function submit() {
           "
           role="status"
         >
-          {{ report.saveError ?? "Saved as a .zip you send with your message." }}
+          {{ statusLine }}
         </p>
         <Button
+          v-if="report.canSend"
+          type="button"
+          variant="transparent"
+          size="sm"
+          content-class-name="px-3"
+          :disabled="!report.submittable"
+          :loading="report.saving"
+          @click="report.saveReport()"
+        >
+          Save as file…
+        </Button>
+        <Button
+          v-else
           type="button"
           variant="transparent"
           size="sm"
@@ -156,11 +179,11 @@ function submit() {
           size="sm"
           content-class-name="gap-2 px-3"
           :disabled="!report.submittable"
-          :loading="report.saving"
+          :loading="report.canSend ? report.sending : report.saving"
           @click="submit"
         >
-          Save report…
-          <KeyCaps :keys="saveKeys" quiet />
+          {{ report.canSend ? "Send report" : "Save report…" }}
+          <KeyCaps :keys="submitKeys" quiet />
         </Button>
       </footer>
     </div>

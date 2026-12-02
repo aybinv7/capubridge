@@ -215,6 +215,8 @@ export const IPC_COMMAND_NAMES = [
   "updater_install",
   "feedback_environment",
   "feedback_save_report",
+  "feedback_upload_target",
+  "feedback_upload_report",
   "mcp_get_status",
   "mcp_set_enabled",
   "mcp_set_port",
