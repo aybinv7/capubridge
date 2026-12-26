@@ -1,0 +1,317 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Phone scene screens</title>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Roboto:wght@400;500&display=block"
+/>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  html,
+  body {
+    background: transparent;
+  }
+  body > * {
+    display: none;
+    position: relative;
+    overflow: hidden;
+  }
+  body[data-screen="viewer"] > .viewer,
+  body[data-screen="choose"] > .choose,
+  body[data-screen="sent"] > .sent,
+  body[data-screen="idle"] > .idle,
+  body[data-screen="arrived"] > .idle {
+    display: block;
+  }
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .viewer {
+    width: 353px;
+    height: 773px;
+    background: #000;
+    color: #fff;
+    font: 500 15px Roboto;
+  }
+  .viewer .status {
+    position: absolute;
+    inset: 16px 26px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .viewer .status svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+    stroke: none;
+  }
+  .viewer .hole {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    border-radius: 50%;
+    background: #0a0a0c;
+    box-shadow: inset 0 0 0 1.5px #17171a;
+  }
+  .viewer .photo {
+    position: absolute;
+    top: 86px;
+    left: 0;
+    width: 353px;
+    height: 470.7px;
+    background: url(evening.png) center/100% 100%;
+  }
+  .viewer .tools {
+    position: absolute;
+    inset: auto 34px 40px;
+    display: flex;
+    justify-content: space-between;
+    opacity: 0.85;
+  }
+  .viewer .tools svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .sheet {
+    width: 353px;
+    height: 250px;
+    font: 500 17px Roboto;
+    color: #1b1b19;
+  }
+  .sheet .paper {
+    position: absolute;
+    inset: auto 9px 9px;
+    display: grid;
+    gap: 12px;
+    padding: 17px;
+    border-radius: 34px;
+    background: #fcfcfb;
+  }
+  .sheet .head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .sheet .tile {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    background: #efefec url(evening.png) center 42% / cover;
+  }
+  .sent .tile {
+    background: #efefec;
+  }
+  .sheet .tile svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 2;
+  }
+  .sheet small {
+    display: block;
+    margin-top: 3px;
+    font: 400 13.5px Roboto;
+    color: #63635e;
+  }
+  .sheet .row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    height: 50px;
+    padding: 0 17px;
+    border-radius: 16px;
+    background: #efefec;
+    font-size: 16px;
+  }
+  .sheet .row svg {
+    width: 20px;
+    height: 20px;
+    color: #63635e;
+  }
+  .sheet .cancel {
+    justify-content: center;
+    height: 44px;
+    font-size: 14.5px;
+  }
+
+  .idle {
+    width: 800px;
+    height: 500px;
+    font: 500 15px Archivo;
+    color: #f4f2ee;
+    background:
+      radial-gradient(90% 120% at 88% 108%, #6d2f2a, transparent 60%),
+      radial-gradient(70% 90% at 8% 0, #1d2740, transparent 70%), #0e1018;
+  }
+  .idle .strands {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: #e8765a;
+    opacity: 0.5;
+    stroke-width: 1;
+  }
+  .idle .window,
+  .idle .card {
+    display: none;
+    position: absolute;
+  }
+  body[data-screen="arrived"] .window,
+  body[data-screen="arrived"] .card {
+    display: flex;
+  }
+  .window {
+    left: 98.7px;
+    top: 50px;
+    width: 272px;
+    height: 394.7px;
+    flex-direction: column;
+    border-radius: 11px;
+    background: #15161d;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.12),
+      0 26px 60px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+  }
+  .window header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+  .window header svg {
+    width: 13px;
+    height: 13px;
+    opacity: 0.6;
+  }
+  .window .photo {
+    flex: 1;
+    background: url(evening.png) center/100% 100%;
+  }
+  .card {
+    right: 26px;
+    bottom: 30px;
+    width: 336px;
+    align-items: center;
+    gap: 16px;
+    padding: 13px;
+    border-radius: 18px;
+    background: #1b1c25;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 20px 50px rgb(0 0 0 / 0.55);
+  }
+  .card i {
+    width: 72px;
+    height: 72px;
+    border-radius: 11px;
+    background: url(evening.png) center 42% / cover;
+  }
+  .card b {
+    display: block;
+    font: 600 20px Archivo;
+    letter-spacing: -0.01em;
+  }
+  .card span {
+    display: block;
+    margin-top: 4px;
+    font: 400 16px Archivo;
+    color: rgb(244 242 238 / 0.62);
+  }
+  .card svg {
+    width: 21px;
+    height: 21px;
+    margin-left: auto;
+    margin-right: 8px;
+    opacity: 0.7;
+  }
+</style>
+<body>
+  <div class="viewer">
+    <div class="photo"></div>
+    <div class="status">
+      <span>19:42</span><svg viewBox="0 0 24 24"><path d="M12 20 1.5 7.6a16 16 0 0 1 21 0z" /></svg>
+    </div>
+    <div class="hole"></div>
+    <div class="tools">
+      <svg viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="2.6" />
+        <circle cx="6" cy="12" r="2.6" />
+        <circle cx="18" cy="19" r="2.6" />
+        <path d="m8.3 10.7 7.4-4.3M8.3 13.3l7.4 4.3" />
+      </svg>
+      <svg viewBox="0 0 24 24">
+        <path d="M4 8h16M4 16h16" />
+        <circle cx="9" cy="8" r="2.4" />
+        <circle cx="15" cy="16" r="2.4" />
+      </svg>
+      <svg viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13" /></svg>
+    </div>
+  </div>
+  <div class="sheet choose">
+    <div class="paper">
+      <div class="head">
+        <div class="tile"></div>
+        <div>Send to<small>Next time it goes there by itself</small></div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <path d="M8 20h8M12 16v4" /></svg
+        >Office PC
+      </div>
+      <div class="row cancel">Cancel</div>
+    </div>
+  </div>
+  <div class="sheet sent">
+    <div class="paper">
+      <div class="head">
+        <div class="tile">
+          <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        </div>
+        <div>Sent to Office PC</div>
+      </div>
+    </div>
+  </div>
+  <div class="idle">
+    <svg class="strands" viewBox="0 0 800 500" preserveAspectRatio="none">
+      <path d="M-10 380C180 240 330 470 520 330S760 210 810 250" />
+      <path d="M-10 400C190 270 340 480 530 345S760 235 810 280" opacity=".7" />
+      <path d="M-10 422C200 300 350 490 540 362S765 262 810 312" opacity=".5" />
+      <path d="M-10 446C210 332 360 500 550 380S770 290 810 346" opacity=".35" />
+    </svg>
+    <div class="window">
+      <header>
+        Evening.jpg<svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></svg>
+      </header>
+      <div class="photo"></div>
+    </div>
+    <div class="card">
+      <i></i>
+      <div><b>Picture copied</b><span>Evening.jpg</span></div>
+      <svg viewBox="0 0 24 24">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      </svg>
+    </div>
+  </div>
+</body>
+<script>
+  document.body.dataset.screen = new URLSearchParams(location.search).get("screen") ?? "arrived";
+</script>

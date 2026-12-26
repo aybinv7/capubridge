@@ -9,7 +9,7 @@ import RuntimeMarquee from "@/components/sections/RuntimeMarquee.vue";
 import HowItWorksSection from "@/components/sections/HowItWorksSection.vue";
 import FeaturesSection from "@/components/sections/FeaturesSection.vue";
 import FlagshipSection from "@/components/sections/FlagshipSection.vue";
-import PhoneSection from "@/components/sections/PhoneSection.vue";
+import PhoneFlightSection from "@/components/sections/PhoneFlightSection.vue";
 import DownloadSection from "@/components/sections/DownloadSection.vue";
 </script>
 
@@ -22,7 +22,7 @@ import DownloadSection from "@/components/sections/DownloadSection.vue";
     <HowItWorksSection />
     <FeaturesSection />
     <FlagshipSection />
-    <PhoneSection />
+    <PhoneFlightSection />
     <DownloadSection />
   </main>
   <SiteFooter />
