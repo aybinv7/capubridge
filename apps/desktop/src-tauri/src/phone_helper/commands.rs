@@ -1,5 +1,6 @@
 use tauri::{AppHandle, State};
 
+use super::download::{helper_download, HelperDownload};
 use super::meeting::meet;
 use crate::blocking::run_blocking;
 use crate::nearby_share::NearbyShare;
@@ -20,4 +21,10 @@ pub async fn phone_helper_meet(
     };
     share.met_over_adb(&app, met)?;
     Ok(true)
+}
+
+/// Where to get the helper, for a phone that has none yet.
+#[tauri::command]
+pub async fn phone_helper_download() -> Result<HelperDownload, String> {
+    helper_download()
 }

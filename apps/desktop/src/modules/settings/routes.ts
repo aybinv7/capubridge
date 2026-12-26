@@ -16,7 +16,19 @@ export const settingsRoutes = [
         path: "devices",
         name: "settings-devices",
         component: () => import("./SettingsDevices.vue"),
-        meta: { label: "Devices", keywords: ["adb", "chrome", "wi-fi", "wireless", "paired"] },
+        meta: {
+          label: "Devices",
+          keywords: [
+            "adb",
+            "chrome",
+            "wi-fi",
+            "paired",
+            "phone app",
+            "android app",
+            "qr code",
+            "share",
+          ],
+        },
       },
       {
         path: "screen",

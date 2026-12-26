@@ -13,6 +13,7 @@ pub use discovery::WirelessDiscovery;
 pub use pairing_session::{
     wireless_pairing_cancel, wireless_pairing_start, wireless_pairing_with_code,
 };
+pub(crate) use qr_payload::{encode_qr, QrMatrix};
 pub use wifi_address::adb_wifi_address;
 
 /// Lists the adb services visible on the network (phones waiting to pair, paired phones ready

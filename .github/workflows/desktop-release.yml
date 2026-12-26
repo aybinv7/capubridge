@@ -155,3 +155,17 @@ jobs:
           releaseDraft: true
           prerelease: ${{ contains(github.ref_name, '-') }}
           generateReleaseNotes: true
+
+  phone-app:
+    name: phone app
+    needs: release
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: carry the phone app over from the last release
+        run: |
+          gh release download --pattern capubridge-android.apk
+          gh release upload "$GITHUB_REF_NAME" capubridge-android.apk

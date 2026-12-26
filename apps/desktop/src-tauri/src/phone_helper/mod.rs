@@ -3,6 +3,7 @@
 //! package, which only the ADB shell may call.
 
 pub mod commands;
+mod download;
 mod meeting;
 
 #[cfg(test)]

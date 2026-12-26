@@ -77,7 +77,7 @@ to uninstall the app before the next version.
 A debug build and a release build are signed differently: uninstall one before installing the other.
 
 The APK lands in `app\build\outputs\apk\release`. It is published as
-`capubridge-android_<versionName>.apk`.
+`capubridge-android.apk`, always under that name.
 
 ### Checking both ends against each other
 

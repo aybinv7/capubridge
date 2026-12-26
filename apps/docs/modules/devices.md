@@ -28,7 +28,7 @@ From here you can:
 
 Pictures, files, links and text go both ways over Wi-Fi, without a cable and without debugging. The phone needs the Capubridge app for Android.
 
-1. On the phone, download `capubridge-android_….apk` from the [latest release](https://github.com/aybinv7/capubridge/releases/latest) and open it. Android asks once whether your browser may install apps. The app has no icon: you find it in the share menu.
+1. In **Settings › Devices**, click **Get the phone app** and scan the QR code with the phone, or [download it](https://github.com/aybinv7/capubridge/releases/latest/download/capubridge-android.apk) there. Open the file. Android asks once whether your browser may install apps. The app has no icon: you find it in the share menu.
 2. Turn on **Receive from phones** in **Settings › Devices**. It is off by default.
 3. On the phone, share something from any app and pick **Capubridge**.
 4. Accept it on the computer. **Always accept from this phone** remembers the answer.

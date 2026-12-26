@@ -27,10 +27,17 @@ Tags containing a suffix such as `v1.16.0-beta.1` are marked as prereleases. Rel
 
 ## The Android app
 
-Every release carries the phone app, because the README and docs point to the latest release for it.
-The workflow does not build it: attach `capubridge-android_<versionName>.apk` to the draft before
-publishing, either a new build (see `apps/companion/README.md`) or the file from the previous release
-when nothing changed in `apps/companion`.
+Every release carries the phone app as `capubridge-android.apk`. The name never changes: the QR code
+in Settings › Devices, the README and the docs all lead to
+`releases/latest/download/capubridge-android.apk`, which fails for everybody when the latest release
+lacks that file.
+
+The workflow copies it from the last published release into the draft. When `apps/companion` changed,
+build a new one (see `apps/companion/README.md`) and replace it before publishing:
+
+```bash
+gh release upload v1.16.0 capubridge-android.apk --clobber
+```
 
 ## Supply chain and signing
 

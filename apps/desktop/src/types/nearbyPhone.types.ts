@@ -1,3 +1,5 @@
+import type { QrMatrix } from "@/types/wireless.types";
+
 /** A phone on the same Wi-Fi that takes files and text without debugging. */
 export interface NearbyPhone {
   fingerprint: string;
@@ -10,6 +12,12 @@ export interface NearbyPhone {
   needsAllow?: boolean;
   /** The handset's own serial, once it was connected with debugging. */
   hardware?: string | null;
+}
+
+/** Where to get the Android app, as a link and as the same link for the phone's camera. */
+export interface PhoneAppDownload {
+  link: string;
+  qr: QrMatrix;
 }
 
 /** What was last copied on this computer. */

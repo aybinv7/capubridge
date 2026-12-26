@@ -116,7 +116,7 @@ use nearby_share::commands::{
     nearby_share_open_link, nearby_share_set_enabled, nearby_share_status,
 };
 use nearby_share::NearbyShare;
-use phone_helper::commands::phone_helper_meet;
+use phone_helper::commands::{phone_helper_download, phone_helper_meet};
 use session::{
     cache_store::SessionCacheStore, session_attach_console_target, session_cancel_list_packages,
     session_detach_console_target, session_forget_device, session_get_device_info,
@@ -420,6 +420,7 @@ pub fn run() {
             nearby_share_open_folder,
             nearby_share_open_link,
             phone_helper_meet,
+            phone_helper_download,
             nearby_phones,
             nearby_phone_send_files,
             nearby_phone_send_text,

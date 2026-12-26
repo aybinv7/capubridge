@@ -93,7 +93,7 @@ pub struct QrMatrix {
 /// Encodes the payload locally (no network) and draws each row's dark runs as rectangles.
 pub(crate) fn encode_qr(payload: &str) -> Result<QrMatrix, String> {
     let code = QrCode::encode_text(payload, QrCodeEcc::Medium)
-        .map_err(|_| "The pairing code is too long for a QR code".to_string())?;
+        .map_err(|_| "This is too long for a QR code".to_string())?;
     let size = code.size();
     let mut path = String::new();
     for y in 0..size {

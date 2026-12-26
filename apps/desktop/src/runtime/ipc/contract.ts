@@ -246,6 +246,7 @@ export const IPC_COMMAND_NAMES = [
   "device_send_files",
   "device_send_stop",
   "phone_helper_meet",
+  "phone_helper_download",
   "nearby_phones",
   "nearby_phone_send_files",
   "nearby_phone_send_text",

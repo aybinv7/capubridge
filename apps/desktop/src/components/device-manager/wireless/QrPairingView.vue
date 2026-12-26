@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
 import { Spinner } from "@capubridge/cladd";
+import QrCodeImage from "@/shared/components/presentation/QrCodeImage.vue";
 import PairingFailureNotice from "./PairingFailureNotice.vue";
 import PairingProgress from "./PairingProgress.vue";
 import PairingSteps from "./PairingSteps.vue";
-import QrCodeImage from "./QrCodeImage.vue";
 import { useWirelessPairing } from "./useWirelessPairing";
 
 const emit = defineEmits<{ connected: [serial: string, guid: string | null] }>();

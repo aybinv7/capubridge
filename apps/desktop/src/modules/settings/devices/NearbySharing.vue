@@ -7,6 +7,7 @@ import { useNearbyShareStore } from "@/stores/nearbyShare.store";
 import IconAction from "@/shared/components/presentation/IconAction.vue";
 import SettingsCard from "../components/SettingsCard.vue";
 import SettingsRow from "../components/SettingsRow.vue";
+import GetPhoneApp from "./GetPhoneApp.vue";
 
 const nearbyShare = useNearbyShareStore();
 const nearbyPhones = useNearbyPhonesStore();
@@ -15,6 +16,11 @@ const onlyReceiving = computed(() => {
   const trusted = new Set(nearbyShare.trusted.map((phone) => phone.fingerprint));
   return nearbyPhones.phones.filter((phone) => !trusted.has(phone.fingerprint));
 });
+
+/** Receiving is on, but no phone ever shared here: most likely none has the app yet. */
+const needsPhoneApp = computed(
+  () => nearbyShare.enabled && !nearbyShare.trusted.length && !nearbyPhones.phones.length,
+);
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
@@ -38,6 +44,8 @@ onMounted(() => void nearbyShare.refresh());
         @update:model-value="nearbyShare.setEnabled($event)"
       />
     </SettingsRow>
+
+    <GetPhoneApp :wanted="needsPhoneApp" />
 
     <template v-if="nearbyShare.enabled && nearbyShare.status">
       <p
