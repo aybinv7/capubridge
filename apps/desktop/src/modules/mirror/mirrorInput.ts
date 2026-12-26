@@ -1,5 +1,6 @@
 import { listenEvent } from "@/runtime/ipc";
 import type { CDPClient } from "@capubridge/cdp-protocol";
+import { createScrollQueue, wheelSteps, type WheelTravel } from "./mirrorScroll";
 import type { createAdbMirrorTransport } from "./mirrorTransport";
 import {
   AndroidKey,
@@ -62,10 +63,6 @@ export function resolveSpecialAndroidKey(event: MirrorKeyboardEvent): AndroidKey
     End: AndroidKey.MOVE_END,
   };
   return keyMap[event.key] ?? null;
-}
-
-export function clampScrollDelta(delta: number) {
-  return Math.max(-1, Math.min(1, delta / 120));
 }
 
 export function getWindowsVirtualKeyCode(event: MirrorKeyboardEvent) {
@@ -259,22 +256,23 @@ export function createMirrorInput(options: MirrorInputOptions) {
     void processTouchQueue();
   }
 
-  async function sendWheel(x: number, y: number, deltaX: number, deltaY: number) {
+  const phoneScroll = createScrollQueue({
+    send: (serial, x, y, right, up) => options.adb.scroll(serial, x, y, right, up),
+    onError: (cause) => options.setError(String(cause)),
+  });
+
+  async function sendWheel(
+    x: number,
+    y: number,
+    deltaX: number,
+    deltaY: number,
+    travel: WheelTravel,
+  ) {
     if (!options.isStreaming()) return;
     if (options.getSource() === "adb") {
       const serial = options.resolveSerial();
       if (!serial) return;
-      try {
-        await options.adb.scroll(
-          serial,
-          x,
-          y,
-          -clampScrollDelta(deltaX),
-          -clampScrollDelta(deltaY),
-        );
-      } catch (cause) {
-        options.setError(String(cause));
-      }
+      phoneScroll.push(serial, x, y, wheelSteps(travel.x), -wheelSteps(travel.y));
       return;
     }
     if (options.getSource() !== "chrome") return;

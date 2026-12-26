@@ -150,6 +150,11 @@ fn encode_i16_fixed_point(value: f32) -> i16 {
     }
 }
 
+/// The scroll range the scrcpy server decodes: it multiplies the -1..1 value on the wire by
+/// this, so one wheel step is sent as 1/16.
+const SCRCPY_SCROLL_RANGE: f32 = 16.0;
+
+/// `h_scroll` and `v_scroll` are wheel steps; positive is right and up.
 fn build_scrcpy_scroll_message(
     x: u32,
     y: u32,
@@ -158,8 +163,8 @@ fn build_scrcpy_scroll_message(
     screen_w: u16,
     screen_h: u16,
 ) -> Vec<u8> {
-    let h_scroll = encode_i16_fixed_point(h_scroll);
-    let v_scroll = encode_i16_fixed_point(v_scroll);
+    let h_scroll = encode_i16_fixed_point(h_scroll / SCRCPY_SCROLL_RANGE);
+    let v_scroll = encode_i16_fixed_point(v_scroll / SCRCPY_SCROLL_RANGE);
     let mut buf = Vec::with_capacity(21);
     buf.push(SCRCPY_MSG_TYPE_INJECT_SCROLL);
     push_scrcpy_position(&mut buf, x, y, screen_w, screen_h);
@@ -1342,4 +1347,29 @@ pub async fn adb_mirror_stop_recording(serial: String, save_path: String) -> Res
     .ok();
 
     Ok(())
+}
+
+#[cfg(test)]
+mod scroll_tests {
+    use super::build_scrcpy_scroll_message;
+
+    /// Decodes the way the scrcpy server does.
+    fn decoded(message: &[u8], at: usize) -> f32 {
+        let raw = i16::from_be_bytes([message[at], message[at + 1]]);
+        f32::from(raw) / 32768.0 * 16.0
+    }
+
+    #[test]
+    fn one_wheel_step_reaches_the_phone_as_one_step() {
+        let message = build_scrcpy_scroll_message(10, 20, 0.25, -1.0, 1080, 2400);
+        assert_eq!(message.len(), 21);
+        assert!((decoded(&message, 13) - 0.25).abs() < 0.001);
+        assert!((decoded(&message, 15) + 1.0).abs() < 0.001);
+    }
+
+    #[test]
+    fn a_fast_flick_keeps_its_strength() {
+        let message = build_scrcpy_scroll_message(10, 20, 0.0, 6.0, 1080, 2400);
+        assert!((decoded(&message, 15) - 6.0).abs() < 0.001);
+    }
 }

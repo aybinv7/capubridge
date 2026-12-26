@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
+import { readWheel, type WheelTravel } from "./mirrorScroll";
 
 const props = defineProps<{
   useCanvas?: boolean;
@@ -14,7 +15,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   touch: [action: "down" | "move" | "up", x: number, y: number];
-  wheel: [x: number, y: number, deltaX: number, deltaY: number];
+  wheel: [x: number, y: number, deltaX: number, deltaY: number, travel: WheelTravel];
   navigation: [action: "back" | "home"];
   keyboard: [
     event: {
@@ -240,7 +241,7 @@ function onWheel(e: WheelEvent) {
   if (!props.isConnected) return;
   containerRef.value?.focus({ preventScroll: true });
   const c = getDeviceCoords(e.clientX, e.clientY);
-  emit("wheel", c.x, c.y, e.deltaX, e.deltaY);
+  emit("wheel", c.x, c.y, e.deltaX, e.deltaY, readWheel(e));
 }
 
 function onKeydown(e: KeyboardEvent) {
