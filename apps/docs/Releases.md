@@ -63,3 +63,4 @@ Workflow actions are locked to these reviewed commits; update both commit and ve
 3. Download each draft artifact, record its SHA-256 alongside package name and target, then run install and launch smoke checks on its target platform.
 4. Verify an update from the prior published version and a rollback plan before publishing. Tauri updater signature verification applies only when signing secrets were configured for the workflow.
 5. Publish only after macOS notarization and Windows signing status are stated accurately in the release notes.
+6. Confirm that both Vercel deployments of the pushed commit succeeded. The website and these docs deploy separately, and a failed deployment leaves the old version online without any notice: `gh api repos/aybinv7/capubridge/commits/<sha>/status --jq '.statuses[] | .context + " " + .state'`.

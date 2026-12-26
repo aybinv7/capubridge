@@ -16,7 +16,7 @@ dist-ssr
 .vercel
 
 # Vendored upstream reference checkouts (see scripts/reference-cladd.mjs)
-reference/
+/reference/
 
 # Editor directories and files
 .vscode/*
