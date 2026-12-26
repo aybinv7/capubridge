@@ -24,6 +24,25 @@ From here you can:
 | Unauthorized | Yellow dot | USB debugging not approved    |
 | No driver    | Red dot    | Driver missing on Windows     |
 
+## Sharing with your phone
+
+Pictures, files, links and text go both ways over Wi-Fi, without a cable and without debugging. The phone needs the small Android app in `apps/companion`. It is not part of the release downloads yet.
+
+1. Turn on **Receive from phones** in **Settings › Devices**. It is off by default.
+2. On the phone, share something from any app and pick **Capubridge**.
+3. Accept it on the computer. **Always accept from this phone** remembers the answer.
+4. The phone then asks once whether this computer may send to it too. Tap **Allow**.
+
+Files are saved in `Downloads/Capubridge` on the computer, and in Downloads on the phone. A single picture, or text, also goes to the computer's clipboard.
+
+While a phone with the app is connected with debugging, step 2 is not needed: drop a file on its mirrored screen and the phone asks there.
+
+### If it does not work
+
+- **The phone finds no computer:** both must be on the same Wi-Fi, or the computer on the phone's hotspot. Allow Capubridge when Windows asks about the network.
+- **The phone stays "Asleep or away" after a restart:** on Xiaomi phones, turn on **Autostart** for the Capubridge app.
+- **macOS and Linux:** phones have to allow the computer again each time Capubridge restarts.
+
 ## App Browser
 
 Browse installed apps on the device.
@@ -82,7 +101,7 @@ The logcat lease stops when you navigate away from the Logcat view. This is mana
 
 ## File Explorer
 
-Browse the device's file system.
+Browse the device's file system. Pictures and videos in shared storage show a thumbnail, and the details panel starts with a large preview.
 
 ### Navigation
 

@@ -86,9 +86,16 @@ Capubridge replaces this fragmented workflow with a single desktop app that spea
 
 - Mirror Android screen to the desktop via scrcpy
 - Touch, swipe, scroll, and keyboard injection
+- Drop files and folders on the screen to copy them to the phone's Downloads
 - Screenshot capture and screen recording
 - Clipboard sync (device ↔ host)
 - Detachable mirror window with compact controls
+
+### Phone Sharing
+
+- Share pictures, files, links and text between the phone and the computer over Wi-Fi, without debugging
+- Needs the small Android app in [apps/companion](apps/companion/README.md), which is not part of the release downloads yet
+- Off until **Receive from phones** is turned on in Settings; encrypted, and each phone is accepted first
 
 ### Package Manager
 
@@ -99,6 +106,7 @@ Capubridge replaces this fragmented workflow with a single desktop app that spea
 ### File Browser
 
 - Browse device filesystem
+- Thumbnails and large previews for pictures and videos in shared storage
 - Pull files to host and open in native OS app
 - Handles protected paths gracefully (`/storage/self`, `/storage/emulated`)
 
@@ -178,7 +186,7 @@ Each device session runs at one of three temperatures:
 
 ## Status
 
-**v3.4.0** — active beta. Report a problem (Ctrl+Shift+H) sends a bug, idea or question to the team with the context it needs, or saves it as a file; Network reads request bodies up to 20 MB. This PC is a browser with tabs, and DevTools has its own place with Chrome DevTools docked for pages on This PC and on phones; the Console prints messages and Error stacks inline, like Chrome; Data › SQLite changes an app's own OPFS database on the phone. Also QR and code pairing over Wi-Fi with remembered phones, a command palette that reaches every screen and action, and Settings as a two-pane dialog. Built on the rewritten Cladd interface: one context bar, a global live timeline, a console drawer with streamed logcat, a Data workbench (IndexedDB, Key-value, Cache storage, OPFS, SQLite with tabs and a Diagram view), Network in real columns with mocking, debuggable native apps without a WebView, screen mirror, recording, replay, in-app updates and an embedded MCP server. Experimental surfaces, such as Flows, stay hidden until their workflows are ready.
+**v3.5.0** — active beta. Files dropped on the mirrored screen land in the phone's Downloads, pictures and videos show themselves in Files, and a phone with the Capubridge Android app shares both ways over Wi-Fi without debugging. Report a problem (Ctrl+Shift+H) sends a bug, idea or question to the team with the context it needs, or saves it as a file; Network reads request bodies up to 20 MB. This PC is a browser with tabs, and DevTools has its own place with Chrome DevTools docked for pages on This PC and on phones; the Console prints messages and Error stacks inline, like Chrome; Data › SQLite changes an app's own OPFS database on the phone. Also QR and code pairing over Wi-Fi with remembered phones, a command palette that reaches every screen and action, and Settings as a two-pane dialog. Built on the rewritten Cladd interface: one context bar, a global live timeline, a console drawer with streamed logcat, a Data workbench (IndexedDB, Key-value, Cache storage, OPFS, SQLite with tabs and a Diagram view), Network in real columns with mocking, debuggable native apps without a WebView, screen mirror, recording, replay, in-app updates and an embedded MCP server. Experimental surfaces, such as Flows, stay hidden until their workflows are ready.
 
 ---
 

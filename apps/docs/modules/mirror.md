@@ -25,6 +25,16 @@ Click **Mirror** in the sidebar to open the mirror panel. The stream starts auto
 | **Low**           | 480p       | 2 Mbps  | 15  |
 | **Battery saver** | 480p       | 1 Mbps  | 10  |
 
+## Sending files to the phone
+
+Drag files or folders from your computer onto the mirrored screen and let go. They are copied to the phone's **Downloads** over ADB, by cable or wireless debugging. The edge of the phone shows the progress, and the pill at the top stops the send. A file whose name is taken gets a number, so nothing is replaced.
+
+With the Capubridge app on the phone, a card shows what arrived, ready to open.
+
+### Without debugging
+
+A phone with the Capubridge app stands where its screen would be when debugging is off. Drop files on it, use **Choose files**, or **Send what I copied**. Turn on **Receive from phones** first; see [Sharing with your phone](devices.md#sharing-with-your-phone).
+
 ## Detached window
 
 Click **Pop out** to open the mirror in a separate Tauri window:![Screenshot showing the detached mirror window]
