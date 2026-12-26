@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Annuler</string>
+    <string name="close">Fermer</string>
+    <string name="retry">Réessayer</string>
+    <string name="stop">Arrêter</string>
+    <string name="transfer_channel">Partage avec votre ordinateur</string>
+    <string name="still_sending">Le partage précédent est encore en cours</string>
+
+    <string name="reading">Préparation</string>
+    <string name="looking">Recherche de votre ordinateur</string>
+    <string name="looking_detail">Il doit être sur le même Wi-Fi</string>
+    <string name="not_found">Aucun ordinateur trouvé pour l’instant</string>
+    <string name="not_found_detail">Ouvrez Capubridge sur l’ordinateur et activez « Receive from phones » dans Settings, Devices. Les deux doivent être sur le même Wi-Fi, ou l’ordinateur sur le partage de connexion du téléphone.</string>
+    <string name="choose">Envoyer vers</string>
+    <string name="choose_detail">La prochaine fois, l’envoi sera direct</string>
+    <string name="sending">Envoi vers %1$s</string>
+    <string name="waiting_detail">Acceptez sur l’ordinateur s’il le demande</string>
+    <string name="sending_detail">%1$s sur %2$s</string>
+    <string name="sent">Envoyé vers %1$s</string>
+    <string name="sent_some">%1$d fichiers envoyés sur %2$d</string>
+    <string name="sent_some_detail">Les autres étaient illisibles ou ne sont pas arrivés</string>
+
+    <string name="nothing_shared">Il n’y a rien à envoyer</string>
+    <string name="too_many">Trop de fichiers à la fois</string>
+    <string name="too_many_detail">Partagez 2000 fichiers au maximum</string>
+    <string name="unreadable">Le fichier est illisible</string>
+    <string name="unreadable_detail">L’application d’origine ne l’a pas transmis</string>
+    <string name="no_network">Pas de réseau</string>
+    <string name="no_network_detail">Connectez-vous au même Wi-Fi que l’ordinateur</string>
+    <string name="declined">%1$s n’a pas accepté</string>
+    <string name="busy">%1$s est occupé</string>
+    <string name="busy_detail">Réessayez dans un instant</string>
+    <string name="lost">L’envoi n’a pas atteint %1$s</string>
+    <string name="lost_detail">Vérifiez que les deux sont sur le même Wi-Fi</string>
+    <string name="broken">Un problème est survenu sur ce téléphone</string>
+    <string name="other_computer">Ce n’est pas le %1$s que vous connaissez</string>
+    <string name="other_computer_detail">Un autre ordinateur a répondu à sa place : rien n’a été envoyé</string>
+
+    <string name="allow">Autoriser</string>
+    <string name="not_now">Pas maintenant</string>
+    <string name="allow_detail">Laisser aussi %1$s envoyer des fichiers et du texte sur ce téléphone ?</string>
+    <string name="allowed">%1$s peut maintenant envoyer ici</string>
+    <string name="allowed_detail">Vous pouvez l’arrêter depuis sa notification</string>
+    <string name="allow_over_wifi">Laisser aussi %1$s envoyer ici en Wi-Fi, sans débogage ?</string>
+    <string name="autostart_detail">Après un redémarrage, ce téléphone ne relance Capubridge que si le démarrage automatique est activé.</string>
+    <string name="turn_on_autostart">Ouvrir les réglages</string>
+    <string name="receiving_channel">Réception depuis votre ordinateur</string>
+    <string name="can_send_here">Votre ordinateur peut envoyer ici</string>
+    <string name="receiving_from">Réception depuis %1$s</string>
+    <string name="turn_off">Désactiver</string>
+
+    <string name="arrivals_channel">Reçu de votre ordinateur</string>
+    <string name="your_computer">votre ordinateur</string>
+    <plurals name="files_from">
+        <item quantity="one">%1$d fichier de %2$s</item>
+        <item quantity="many">%1$d fichiers de %2$s</item>
+        <item quantity="other">%1$d fichiers de %2$s</item>
+    </plurals>
+    <plurals name="items_from">
+        <item quantity="one">%1$d dossier de %2$s</item>
+        <item quantity="many">%1$d éléments de %2$s</item>
+        <item quantity="other">%1$d éléments de %2$s</item>
+    </plurals>
+    <string name="copied_from">Texte copié depuis %1$s</string>
+    <string name="in_downloads">Enregistré dans Téléchargements</string>
+    <string name="name_and_size">%1$s · %2$s</string>
+    <string name="open">Ouvrir</string>
+    <string name="open_link">Ouvrir le lien</string>
+    <string name="open_downloads">Ouvrir les téléchargements</string>
+    <string name="copy">Copier</string>
+    <string name="no_app">Aucune application n’ouvre ce fichier</string>
+</resources>

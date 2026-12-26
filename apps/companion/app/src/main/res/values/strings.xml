@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Capubridge</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="retry">Try again</string>
+    <string name="stop">Stop</string>
+    <string name="transfer_channel">Sharing with your computer</string>
+    <string name="still_sending">The last share is still being sent</string>
+
+    <string name="reading">Getting ready</string>
+    <string name="looking">Looking for your computer</string>
+    <string name="looking_detail">It has to be on the same Wi-Fi</string>
+    <string name="not_found">No computer found yet</string>
+    <string name="not_found_detail">Open Capubridge on your computer and turn on “Receive from phones” in Settings, Devices. Both need the same Wi-Fi, or the computer this phone’s hotspot.</string>
+    <string name="choose">Send to</string>
+    <string name="choose_detail">Next time it goes there by itself</string>
+    <string name="sending">Sending to %1$s</string>
+    <string name="waiting_detail">Accept it on the computer if it asks</string>
+    <string name="sending_detail">%1$s of %2$s</string>
+    <string name="sent">Sent to %1$s</string>
+    <string name="sent_some">%1$d of %2$d files sent</string>
+    <string name="sent_some_detail">The others could not be read or did not get through</string>
+
+    <string name="nothing_shared">There is nothing to send</string>
+    <string name="too_many">Too many files at once</string>
+    <string name="too_many_detail">Share up to 2000 files at a time</string>
+    <string name="unreadable">The file could not be read</string>
+    <string name="unreadable_detail">The app you shared from did not hand it over</string>
+    <string name="no_network">No network</string>
+    <string name="no_network_detail">Connect to the same Wi-Fi as your computer</string>
+    <string name="declined">%1$s did not accept it</string>
+    <string name="busy">%1$s is busy</string>
+    <string name="busy_detail">Try again in a moment</string>
+    <string name="lost">It did not reach %1$s</string>
+    <string name="lost_detail">Check that both are on the same Wi-Fi</string>
+    <string name="broken">Something went wrong on this phone</string>
+    <string name="other_computer">This is not the %1$s you know</string>
+    <string name="other_computer_detail">Another computer answered in its place, so nothing was sent</string>
+
+    <string name="allow">Allow</string>
+    <string name="not_now">Not now</string>
+    <string name="allow_detail">Let %1$s send files and text to this phone too?</string>
+    <string name="allowed">%1$s can send here now</string>
+    <string name="allowed_detail">You can turn it off in its notification</string>
+    <string name="allow_over_wifi">Let %1$s send here over Wi-Fi too, without debugging?</string>
+    <string name="autostart_detail">After a restart, this phone only starts Capubridge again if Autostart is on.</string>
+    <string name="turn_on_autostart">Open settings</string>
+    <string name="receiving_channel">Receiving from your computer</string>
+    <string name="can_send_here">Your computer can send here</string>
+    <string name="receiving_from">Receiving from %1$s</string>
+    <string name="turn_off">Turn off</string>
+
+    <string name="arrivals_channel">Arrived from your computer</string>
+    <string name="your_computer">your computer</string>
+    <plurals name="files_from">
+        <item quantity="one">%1$d file from %2$s</item>
+        <item quantity="other">%1$d files from %2$s</item>
+    </plurals>
+    <plurals name="items_from">
+        <item quantity="one">%1$d folder from %2$s</item>
+        <item quantity="other">%1$d items from %2$s</item>
+    </plurals>
+    <string name="copied_from">Text copied from %1$s</string>
+    <string name="in_downloads">Saved in Downloads</string>
+    <string name="name_and_size">%1$s · %2$s</string>
+    <string name="open">Open</string>
+    <string name="open_link">Open link</string>
+    <string name="open_downloads">Open Downloads</string>
+    <string name="copy">Copy</string>
+    <string name="no_app">No app on this phone opens this file</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sheet">#1C1C1C</color>
+    <color name="sheet_cut">#111111</color>
+    <color name="ink">#E8E8E8</color>
+    <color name="ink_muted">#B0B0B0</color>
+    <color name="ripple">#29E8E8E8</color>
+</resources>
