@@ -26,16 +26,17 @@ From here you can:
 
 ## Sharing with your phone
 
-Pictures, files, links and text go both ways over Wi-Fi, without a cable and without debugging. The phone needs the small Android app in `apps/companion`. It is not part of the release downloads yet.
+Pictures, files, links and text go both ways over Wi-Fi, without a cable and without debugging. The phone needs the Capubridge app for Android.
 
-1. Turn on **Receive from phones** in **Settings › Devices**. It is off by default.
-2. On the phone, share something from any app and pick **Capubridge**.
-3. Accept it on the computer. **Always accept from this phone** remembers the answer.
-4. The phone then asks once whether this computer may send to it too. Tap **Allow**.
+1. On the phone, download `capubridge-android_….apk` from the [latest release](https://github.com/aybinv7/capubridge/releases/latest) and open it. Android asks once whether your browser may install apps. The app has no icon: you find it in the share menu.
+2. Turn on **Receive from phones** in **Settings › Devices**. It is off by default.
+3. On the phone, share something from any app and pick **Capubridge**.
+4. Accept it on the computer. **Always accept from this phone** remembers the answer.
+5. The phone then asks once whether this computer may send to it too. Tap **Allow**.
 
 Files are saved in `Downloads/Capubridge` on the computer, and in Downloads on the phone. A single picture, or text, also goes to the computer's clipboard.
 
-While a phone with the app is connected with debugging, step 2 is not needed: drop a file on its mirrored screen and the phone asks there.
+While a phone with the app is connected with debugging, step 3 is not needed: drop a file on its mirrored screen and the phone asks there.
 
 ### If it does not work
 

@@ -62,6 +62,23 @@ Run from this folder:
 
 The APK lands in `app\build\outputs\apk\debug`.
 
+### The version people download
+
+Raise `versionCode` and `versionName` in `app/build.gradle.kts`, then build it with the release key:
+
+```powershell
+.\gradlew.bat --no-configuration-cache "-Pcapubridge.signing=C:/path/to/signing.properties" :app:testDebugUnitTest :app:assembleRelease
+```
+
+`signing.properties` names `storeFile`, `keyAlias` and `storePassword`. It and the key stay outside the
+repository. Android only accepts an update signed with the same key, so losing it means everybody has
+to uninstall the app before the next version.
+
+A debug build and a release build are signed differently: uninstall one before installing the other.
+
+The APK lands in `app\build\outputs\apk\release`. It is published as
+`capubridge-android_<versionName>.apk`.
+
 ### Checking both ends against each other
 
 Phone to computer: `RealReceiverTest` visits Capubridge's real receiver, and is skipped when none is open. Open it in

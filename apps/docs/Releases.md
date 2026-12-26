@@ -25,6 +25,13 @@ Pushing a matching tag starts the release workflow. CI verifies versions and tes
 
 Tags containing a suffix such as `v1.16.0-beta.1` are marked as prereleases. Release notes must be reviewed and grouped by user-facing capability before the draft is published.
 
+## The Android app
+
+Every release carries the phone app, because the README and docs point to the latest release for it.
+The workflow does not build it: attach `capubridge-android_<versionName>.apk` to the draft before
+publishing, either a new build (see `apps/companion/README.md`) or the file from the previous release
+when nothing changed in `apps/companion`.
+
 ## Supply chain and signing
 
 Release builds download Android platform-tools and scrcpy only from versioned URLs recorded in `apps/desktop/scripts/release-resources.mjs`. Each archive is verified against its recorded upstream checksum before it replaces bundled resources. Updating either dependency requires an explicit manifest change and review.
