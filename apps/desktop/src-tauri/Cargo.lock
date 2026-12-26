@@ -102,9 +102,10 @@ checksum = "7f202df86484c868dbad7eaa557ef785d5c66295e41b460ef922eca0723b842c"
 
 [[package]]
 name = "app"
-version = "3.4.0"
+version = "3.5.0"
 dependencies = [
  "adb_client",
+ "arboard",
  "axum",
  "base64 0.22.1",
  "dotenvy",
@@ -112,12 +113,18 @@ dependencies = [
  "futures-util",
  "getrandom 0.3.4",
  "http",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "if-addrs",
+ "image",
  "keyring",
  "log",
  "mdns-sd",
  "parking_lot",
  "prost",
  "qrcodegen",
+ "rcgen",
  "regex",
  "reqwest 0.12.28",
  "rmcp",
@@ -126,7 +133,9 @@ dependencies = [
  "schemars 1.2.1",
  "serde",
  "serde_json",
+ "sha2",
  "shellexpand",
+ "socket2",
  "sysinfo",
  "tauri",
  "tauri-build",
@@ -138,6 +147,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.18",
  "tokio",
+ "tokio-rustls",
  "tokio-tungstenite",
  "tokio-util",
  "tower",
@@ -280,6 +290,7 @@ dependencies = [
  "axum-core",
  "axum-macros",
  "bytes",
+ "form_urlencoded",
  "futures-util",
  "http",
  "http-body",
@@ -295,6 +306,7 @@ dependencies = [
  "serde_core",
  "serde_json",
  "serde_path_to_error",
+ "serde_urlencoded",
  "sync_wrapper",
  "tokio",
  "tower",
@@ -2225,6 +2237,8 @@ dependencies = [
  "num-traits",
  "png 0.18.1",
  "tiff",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]

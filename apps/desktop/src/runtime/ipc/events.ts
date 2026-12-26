@@ -3,6 +3,8 @@ import type { SessionEvent } from "@/types/session.types";
 import type { CDPTarget } from "@/types/cdp.types";
 import type { UpdaterProgressPayload } from "@/types/updater.types";
 import type { AutomationTaskEvent } from "@/types/automation.types";
+import type { DeviceSendProgressEvent } from "@/types/deviceSend.types";
+import type { NearbyShareEvent } from "@/types/nearbyShare.types";
 import type { PairingStateEvent } from "@/types/wireless.types";
 
 export interface MockServerRequestEvent {
@@ -69,6 +71,9 @@ export interface IpcEventMap {
   "capubridge:opfs-pull-progress": OpfsPullProgressEvent;
   "capubridge:automation-task-event": AutomationTaskEventPayload;
   "capubridge:wireless-pairing": PairingStateEvent;
+  "capubridge:nearby-share": NearbyShareEvent;
+  "capubridge:nearby-phones": void;
+  "capubridge:device-send": DeviceSendProgressEvent;
 }
 
 export type IpcEventName = keyof IpcEventMap;

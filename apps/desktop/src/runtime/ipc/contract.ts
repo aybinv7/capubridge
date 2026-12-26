@@ -1,11 +1,14 @@
 import type { ConnectionCommandMap } from "@/runtime/ipc/contracts/connection";
 import type { AutomationCommandMap } from "@/runtime/ipc/contracts/automation";
 import type { DeviceCommandMap } from "@/runtime/ipc/contracts/device";
+import type { DeviceSendCommandMap } from "@/runtime/ipc/contracts/deviceSend";
 import type { FeedbackCommandMap } from "@/runtime/ipc/contracts/feedback";
 import type { IpcCommand } from "@/runtime/ipc/contracts/common";
 import type { McpCommandMap } from "@/runtime/ipc/contracts/mcp";
 import type { MirrorCommandMap } from "@/runtime/ipc/contracts/mirror";
 import type { MockCommandMap } from "@/runtime/ipc/contracts/mock";
+import type { NearbyPhonesCommandMap } from "@/runtime/ipc/contracts/nearbyPhones";
+import type { NearbyShareCommandMap } from "@/runtime/ipc/contracts/nearbyShare";
 import type { RecordingCommandMap } from "@/runtime/ipc/contracts/recording";
 import type { SessionCommandMap } from "@/runtime/ipc/contracts/session";
 import type { StorageCommandMap } from "@/runtime/ipc/contracts/storage";
@@ -16,6 +19,7 @@ export interface IpcCommandMap
   extends
     SessionCommandMap,
     DeviceCommandMap,
+    DeviceSendCommandMap,
     AutomationCommandMap,
     ConnectionCommandMap,
     MirrorCommandMap,
@@ -25,7 +29,9 @@ export interface IpcCommandMap
     McpCommandMap,
     UpdaterCommandMap,
     FeedbackCommandMap,
-    WirelessCommandMap {}
+    WirelessCommandMap,
+    NearbyPhonesCommandMap,
+    NearbyShareCommandMap {}
 
 export type IpcCommandName = keyof IpcCommandMap;
 export type IpcCommandArgs<Name extends IpcCommandName> = IpcCommandMap[Name]["args"];
@@ -137,6 +143,8 @@ export const IPC_COMMAND_NAMES = [
   "adb_pull_file",
   "adb_read_file",
   "adb_read_file_bytes",
+  "adb_media_index",
+  "adb_media_thumbnails",
   "adb_open_file",
   "adb_open_file_picker",
   "adb_delete_file",
@@ -235,6 +243,20 @@ export const IPC_COMMAND_NAMES = [
   "automation_event_append",
   "automation_events_read",
   "automation_tasks_list",
+  "device_send_files",
+  "device_send_stop",
+  "phone_helper_meet",
+  "nearby_phones",
+  "nearby_phone_send_files",
+  "nearby_phone_send_text",
+  "copied_on_this_computer",
+  "nearby_share_status",
+  "nearby_share_set_enabled",
+  "nearby_share_answer",
+  "nearby_share_cancel",
+  "nearby_share_forget",
+  "nearby_share_open_folder",
+  "nearby_share_open_link",
 ] as const satisfies readonly IpcCommandName[];
 
 type MissingCommand = Exclude<IpcCommandName, (typeof IPC_COMMAND_NAMES)[number]>;

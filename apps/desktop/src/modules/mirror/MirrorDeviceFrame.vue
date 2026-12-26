@@ -55,10 +55,11 @@ defineExpose({ well, screen, frame, area });
     </div>
     <div
       v-show="frame.width > 0"
-      class="shrink-0"
+      class="relative shrink-0 transition-transform duration-300 ease-out has-data-[drop=target]:-translate-y-1 has-data-[drop=target]:scale-[1.012] motion-reduce:transition-none"
       :class="props.bare ? 'bg-surface-0' : 'bg-black ring-1 ring-white/10'"
       :style="bezelStyle"
       :data-orientation="frame.orientation"
+      data-device-screen
     >
       <div
         ref="screen"
@@ -67,6 +68,7 @@ defineExpose({ well, screen, frame, area });
       >
         <slot />
       </div>
+      <slot name="bezel" :radius="frame.outerRadius" />
     </div>
   </div>
 </template>

@@ -2,13 +2,17 @@
 import { computed, ref } from "vue";
 import { ChevronRight } from "lucide-vue-next";
 import type { ADBDevice } from "@/types/adb.types";
+import type { NearbyPhone } from "@/types/nearbyPhone.types";
 import { useDeviceHardwareStore } from "@/stores/deviceHardware.store";
 import DeviceEntryRow from "./DeviceEntryRow.vue";
 import LocalDeviceRow from "./LocalDeviceRow.vue";
+import NearbyPhoneRow from "./NearbyPhoneRow.vue";
 import { arrangeDeviceList, mergeDeviceConnections, type DeviceEntry } from "./deviceEntries";
+import { mergeNearbyPhones } from "./nearbyEntries";
 
 const props = defineProps<{
   devices: ADBDevice[];
+  nearbyPhones: NearbyPhone[];
   localDeviceName: string;
   localViewed: boolean;
   viewedSerial: string | null;
@@ -19,12 +23,18 @@ const emit = defineEmits<{
   selectLocal: [];
   selectDevice: [serial: string];
   forgetDevice: [serial: string];
+  selectNearby: [fingerprint: string];
 }>();
 
 const hardware = useDeviceHardwareStore();
-const list = computed(() =>
-  arrangeDeviceList(mergeDeviceConnections(props.devices, hardware.hardwareOf)),
+const merged = computed(() =>
+  mergeNearbyPhones(
+    arrangeDeviceList(mergeDeviceConnections(props.devices, hardware.hardwareOf)),
+    props.nearbyPhones,
+    hardware.hardwareOf,
+  ),
 );
+const list = computed(() => merged.value.list);
 const earlierOpen = ref(false);
 
 function holds(entry: DeviceEntry, serial: string | null | undefined) {
@@ -55,6 +65,13 @@ function forget(entry: DeviceEntry) {
       :busy="holds(entry, props.forgettingSerial)"
       @select="emit('selectDevice', entry.device.serial)"
       @forget="forget(entry)"
+    />
+
+    <NearbyPhoneRow
+      v-for="phone in merged.phones"
+      :key="phone.fingerprint"
+      :phone="phone"
+      @select="emit('selectNearby', phone.fingerprint)"
     />
 
     <LocalDeviceRow

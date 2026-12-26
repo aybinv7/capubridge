@@ -5,6 +5,7 @@ import { Button } from "@capubridge/cladd";
 import { useActiveContextStore } from "@/stores/activeContext.store";
 import { useDeviceNamesStore } from "@/stores/deviceNames.store";
 import { useDevicesStore } from "@/stores/devices.store";
+import { useNearbyPhonesStore } from "@/stores/nearbyPhones.store";
 import { useUIStore } from "@/stores/ui.store";
 import { useAppPackages } from "@/composables/useAppPackages";
 import { targetAppName } from "@/lib/target-app-name";
@@ -16,13 +17,22 @@ const context = useActiveContextStore();
 const devicesStore = useDevicesStore();
 const ui = useUIStore();
 const deviceNames = useDeviceNamesStore();
+const nearby = useNearbyPhonesStore();
 
 const device = computed(() => context.device);
 const target = computed(() => context.target);
 
+/** With nothing to inspect, a phone that still takes files is better news than "No device". */
+const filesOnlyPhone = computed(() => {
+  const inspecting = context.kind === "local" || context.kind === "chrome" || target.value;
+  if (inspecting || device.value?.status === "online" || nearby.shown?.needsAllow) return null;
+  return nearby.shown;
+});
+
 const sourceLabel = computed(() => {
   if (context.kind === "local") return "This PC";
   if (context.kind === "chrome") return "Chrome";
+  if (filesOnlyPhone.value) return filesOnlyPhone.value.name;
   return device.value ? deviceNames.nameOf(device.value) : "No device";
 });
 
@@ -43,6 +53,11 @@ const leadMark = computed(() => {
   if (target.value) return LINK_TONE_MARK[context.link.tone];
   if (context.kind === "local" || context.kind === "chrome") return "rounded-full bg-success";
   if (device.value?.status === "online") return "rounded-full bg-success";
+  if (filesOnlyPhone.value) {
+    return filesOnlyPhone.value.reachable === false
+      ? "rounded-full bg-warning"
+      : "rounded-full bg-success";
+  }
   if (device.value) return "rounded-full bg-[var(--fg-subtle)]";
   return "rounded-full ring-1 ring-inset ring-[var(--border-strong)]";
 });
@@ -53,7 +68,9 @@ const linkText = computed(() =>
 
 const title = computed(() => {
   const parts = [sourceLabel.value];
-  if (device.value && context.kind !== "local" && context.kind !== "chrome") {
+  if (filesOnlyPhone.value) {
+    parts.push("Files and text over Wi-Fi");
+  } else if (device.value && context.kind !== "local" && context.kind !== "chrome") {
     parts.push(device.value.serial, device.value.status);
   }
   if (targetLabel.value) parts.push(targetLabel.value, context.link.description);
@@ -95,6 +112,7 @@ function onDeviceSelected(selectedSerial: string) {
       <span class="shrink-0" :class="linkText">{{ context.link.label }}</span>
     </template>
     <span v-else-if="context.kind === 'local'" class="shrink-0 text-muted-foreground">New tab</span>
+    <span v-else-if="filesOnlyPhone" class="shrink-0 text-muted-foreground">Files and text</span>
     <span v-else class="shrink-0 text-signal-select">Select a target</span>
     <ChevronDown :size="12" class="shrink-0 text-[var(--fg-subtle)]" aria-hidden="true" />
   </Button>

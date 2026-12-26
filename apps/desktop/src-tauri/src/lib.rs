@@ -3,8 +3,12 @@ mod app_log;
 pub mod automation;
 mod blocking;
 mod commands;
+mod device_send;
 mod error;
 mod mcp;
+mod nearby_send;
+mod nearby_share;
+mod phone_helper;
 mod session;
 mod webview_settings;
 
@@ -44,6 +48,7 @@ use commands::local_webview::{
     local_webview_fetch_cdp_target, local_webview_inject_scrollbar_hide, local_webview_navigate,
     local_webview_open_devtools, local_webview_set_bounds,
 };
+use commands::media_thumbs::{adb_media_index, adb_media_thumbnails};
 use commands::mirror::{
     adb_mirror_get_clipboard, adb_mirror_get_screen_size, adb_mirror_inject_keycode,
     adb_mirror_inject_text, adb_mirror_keyevent, adb_mirror_launch_scrcpy, adb_mirror_scrcpy_start,
@@ -96,11 +101,22 @@ use commands::wireless::{
     adb_disconnect_serial, adb_wifi_address, wireless_discover, wireless_discover_stop,
     wireless_pairing_cancel, wireless_pairing_start, wireless_pairing_with_code,
 };
+use device_send::commands::{device_send_files, device_send_stop};
+use device_send::DeviceSends;
 use mcp::commands::{
     mcp_create_principal, mcp_get_status, mcp_list_principals, mcp_regenerate_token,
     mcp_revoke_principal, mcp_set_allow_mutations, mcp_set_enabled, mcp_set_port,
 };
 use mcp::McpServerState;
+use nearby_send::commands::{
+    copied_on_this_computer, nearby_phone_send_files, nearby_phone_send_text, nearby_phones,
+};
+use nearby_share::commands::{
+    nearby_share_answer, nearby_share_cancel, nearby_share_forget, nearby_share_open_folder,
+    nearby_share_open_link, nearby_share_set_enabled, nearby_share_status,
+};
+use nearby_share::NearbyShare;
+use phone_helper::commands::phone_helper_meet;
 use session::{
     cache_store::SessionCacheStore, session_attach_console_target, session_cancel_list_packages,
     session_detach_console_target, session_forget_device, session_get_device_info,
@@ -190,6 +206,8 @@ pub fn run() {
         .manage(McpServerState::new())
         .manage(mcp::bridge::FrontendBridge::new())
         .manage(PendingUpdate::default())
+        .manage(NearbyShare::default())
+        .manage(DeviceSends::default())
         .plugin(tauri_plugin_shell::init())
         .on_page_load(|webview, _payload| webview_settings::disable_browser_shortcuts(webview))
         .setup(move |app| {
@@ -221,6 +239,14 @@ pub fn run() {
             }
 
             start_device_tracker(app.handle().clone(), session_registry.registry());
+
+            {
+                let app_handle = app.handle().clone();
+                app.state::<NearbyShare>().load(&app_handle);
+                tauri::async_runtime::spawn(async move {
+                    app_handle.state::<NearbyShare>().resume(&app_handle).await;
+                });
+            }
 
             // Auto-start the MCP server if the user left it enabled; otherwise
             // clear any stale discovery manifest from a previous run.
@@ -382,6 +408,22 @@ pub fn run() {
             adb_pull_file,
             adb_read_file,
             adb_read_file_bytes,
+            adb_media_index,
+            adb_media_thumbnails,
+            device_send_files,
+            device_send_stop,
+            nearby_share_status,
+            nearby_share_set_enabled,
+            nearby_share_answer,
+            nearby_share_cancel,
+            nearby_share_forget,
+            nearby_share_open_folder,
+            nearby_share_open_link,
+            phone_helper_meet,
+            nearby_phones,
+            nearby_phone_send_files,
+            nearby_phone_send_text,
+            copied_on_this_computer,
             adb_open_file,
             adb_open_file_picker,
             adb_delete_file,

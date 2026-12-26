@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phone and computer sharing: motion options</title>
+    <style>
+      :root {
+        --app: #0f0f0f;
+        --surface: #161616;
+        --raised: #1c1c1c;
+        --cut: #111111;
+        --fg: #e8e8e8;
+        --muted: #b0b0b0;
+        --subtle: #8c8c8c;
+        --line: #1f1f1f;
+        --select: #7cc4f5;
+        --success: oklch(0.8 0.14 160);
+        --bevel: inset 1px 1px 0 rgb(255 255 255 / 0.08), inset -1px -1px 0 rgb(255 255 255 / 0.05);
+        --well: inset 1px 1px 0 rgb(0 0 0 / 0.5), inset -1px -1px 0 rgb(255 255 255 / 0.04);
+        --settle: cubic-bezier(0, 1, 0.2, 1);
+        --glide: cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        background: #0a0a0a;
+        color: var(--fg);
+        font:
+          13px/18px "IBM Plex Sans Variable",
+          "IBM Plex Sans",
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--select);
+        outline-offset: 2px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .segmented {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--cut);
+        box-shadow: var(--well);
+      }
+      .segmented button {
+        padding: 5px 12px;
+        border-radius: 7px;
+        color: var(--muted);
+      }
+      .segmented button[aria-pressed="true"] {
+        background: #242424;
+        color: var(--fg);
+        box-shadow: var(--bevel);
+      }
+      .play {
+        padding: 6px 14px;
+        border-radius: 8px;
+        background: var(--select);
+        color: #0d1a22;
+        font-weight: 600;
+      }
+      .note {
+        margin: 0;
+        max-width: 150ch;
+        min-height: 36px;
+        color: var(--muted);
+      }
+      .note b {
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .window {
+        position: relative;
+        flex: 1;
+        min-height: 620px;
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) 330px;
+        gap: 8px;
+        padding: 8px;
+        overflow: hidden;
+        border-radius: 14px;
+        background: var(--app);
+        box-shadow: 0 0 0 1px var(--line);
+        user-select: none;
+      }
+      .rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding-top: 10px;
+      }
+      .rail i {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #181818;
+      }
+      .rail i:first-child {
+        background: #2a2a2a;
+        box-shadow: var(--bevel);
+      }
+      .panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--bevel);
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        gap: 4px;
+        padding: 12px;
+      }
+      .tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 8px;
+        border-radius: 10px;
+        cursor: grab;
+        touch-action: none;
+      }
+      .tile:hover {
+        background: var(--raised);
+      }
+      .tile .pic {
+        height: 80px;
+        display: grid;
+        place-items: center;
+      }
+      .tile svg,
+      .ghost svg,
+      .card svg {
+        display: block;
+        border-radius: 6px;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+      }
+      .tile small,
+      .sub {
+        color: var(--subtle);
+        font-size: 11px;
+        line-height: 16px;
+      }
+      .column {
+        padding: 8px;
+        gap: 8px;
+      }
+      .wellbox {
+        position: relative;
+        flex: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--cut);
+        box-shadow: var(--well);
+      }
+      .phone {
+        position: relative;
+        width: 244px;
+        height: 520px;
+        padding: 4px;
+        border-radius: 30px;
+        background: #000;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+        transition: transform 300ms var(--settle);
+      }
+      .phone.near {
+        transform: translateY(-4px) scale(1.012);
+      }
+      .screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 26px;
+        background: linear-gradient(165deg, #20303f, #131a24 55%, #251d2b);
+      }
+      .status {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 18px 0;
+        font-size: 10px;
+        color: rgb(255 255 255 / 0.85);
+      }
+      .icons {
+        position: absolute;
+        inset: auto 18px 26px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px 14px;
+      }
+      .icons i {
+        aspect-ratio: 1;
+        border-radius: 13px;
+        background: rgb(255 255 255 / 0.13);
+      }
+      .ring {
+        position: absolute;
+        inset: -4px;
+        width: calc(100% + 8px);
+        height: calc(100% + 8px);
+        overflow: visible;
+        pointer-events: none;
+      }
+      .ring rect {
+        fill: none;
+        stroke-width: 3;
+        stroke-linecap: round;
+      }
+      .ring .track {
+        stroke: rgb(124 196 245 / 0.22);
+        opacity: 0;
+        transition: opacity 150ms;
+      }
+      .phone.near.v-bezel .track,
+      .phone.busy.v-bezel .track {
+        opacity: 1;
+      }
+      .ring .fill {
+        stroke: var(--select);
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        opacity: 0;
+      }
+      .targets {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        padding: 18px;
+        border-radius: 26px;
+        background: rgb(10 12 16 / 0.62);
+        backdrop-filter: blur(14px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms;
+      }
+      .targets.on {
+        opacity: 1;
+      }
+      .target {
+        position: relative;
+        overflow: hidden;
+        padding: 16px 14px;
+        border-radius: 16px;
+        background: rgb(255 255 255 / 0.08);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+        transform: translateY(10px);
+        transition:
+          transform 320ms var(--settle),
+          background 120ms;
+      }
+      .targets.on .target {
+        transform: none;
+      }
+      .target.hot {
+        background: rgb(124 196 245 / 0.24);
+        box-shadow: inset 0 0 0 1.5px var(--select);
+      }
+      .target b {
+        position: relative;
+        display: block;
+        font-weight: 600;
+      }
+      .target span {
+        position: relative;
+        color: rgb(255 255 255 / 0.68);
+        font-size: 11px;
+      }
+      .target i {
+        position: absolute;
+        inset: 0;
+        background: rgb(124 196 245 / 0.34);
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+      .glow {
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        margin: -110px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgb(124 196 245 / 0.42), transparent 68%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms;
+      }
+      .ripple {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        margin: -20px;
+        border-radius: 50%;
+        border: 1.5px solid rgb(190 226 250 / 0.9);
+        pointer-events: none;
+      }
+      .headsup {
+        position: absolute;
+        inset: 30px 10px auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 20px;
+        background: rgb(34 38 45 / 0.96);
+        transform: translateY(-130px);
+        font-size: 11px;
+        line-height: 15px;
+      }
+      .meter {
+        height: 3px;
+        margin-top: 6px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: rgb(255 255 255 / 0.14);
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        background: var(--select);
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+      .pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .pill .tick {
+        color: var(--success);
+      }
+      .pill a {
+        margin-left: auto;
+        color: var(--select);
+      }
+      .ghost {
+        position: fixed;
+        z-index: 20;
+        top: 0;
+        left: 0;
+        padding: 6px;
+        border-radius: 12px;
+        background: rgb(32 32 32 / 0.94);
+        box-shadow: 0 12px 34px rgb(0 0 0 / 0.5);
+        pointer-events: none;
+      }
+      .photo {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #07090c;
+      }
+      .photo > div {
+        width: 100%;
+      }
+      .photo svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .sheet {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 14px 14px 20px;
+        border-radius: 22px 22px 0 0;
+        background: #1f2329;
+      }
+      .sheet p {
+        margin: 0 0 12px;
+        color: rgb(255 255 255 / 0.7);
+        font-size: 11px;
+      }
+      .apps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        text-align: center;
+        font-size: 10px;
+        line-height: 13px;
+      }
+      .apps i {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        margin: 0 auto 5px;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.12);
+        font-style: normal;
+      }
+      .apps button {
+        padding: 0;
+        font-size: 10px;
+        line-height: 13px;
+      }
+      .apps button i {
+        background: var(--select);
+        color: #0d1a22;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .fly {
+        position: absolute;
+        padding: 6px;
+        border-radius: 14px;
+        background: #23282f;
+        box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
+      }
+      .tray {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        width: 300px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 12px;
+        background: var(--raised);
+        box-shadow:
+          var(--bevel),
+          0 10px 28px rgb(0 0 0 / 0.38);
+      }
+      .card .acts {
+        display: flex;
+        gap: 12px;
+        margin-top: 4px;
+        color: var(--select);
+        font-size: 12px;
+      }
+      .shelf {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 360ms var(--settle);
+      }
+      .shelf.on {
+        grid-template-rows: 1fr;
+      }
+      .shelf > div {
+        overflow: hidden;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 860px) {
+        .window {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .rail {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="segmented" id="tabs" role="group" aria-label="Direction">
+        <button data-tab="send" aria-pressed="true">Computer to phone</button>
+        <button data-tab="receive" aria-pressed="false">Phone to computer</button>
+      </div>
+      <div class="segmented" id="options" role="group" aria-label="Option"></div>
+      <button class="play" id="play">Play</button>
+    </div>
+    <p class="note" id="note" aria-live="polite"></p>
+
+    <main class="window" id="window">
+      <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <section class="panel" id="workspace">
+        <div class="head">Phone storage / Pictures</div>
+        <div class="grid" id="grid"></div>
+        <div class="tray" id="tray"></div>
+      </section>
+      <section class="panel column">
+        <div class="wellbox">
+          <div class="phone" id="phone">
+            <div class="screen" id="screen">
+              <div class="status"><span>9:41</span><span>5G 82%</span></div>
+              <div class="icons" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="glow" id="glow"></div>
+              <div class="targets" id="targets">
+                <div class="target" data-name="Downloads">
+                  <i></i><b>Downloads</b><span>Save it on the phone</span>
+                </div>
+                <div class="target" data-name="the open app">
+                  <i></i><b>Open app</b><span>Share it into the app on screen</span>
+                </div>
+                <div class="target" data-name="Pictures">
+                  <i></i><b>Pictures</b><span>Shows up in the gallery</span>
+                </div>
+              </div>
+              <div class="headsup" id="headsup">
+                <span id="headsupPic"></span>
+                <span style="flex: 1; min-width: 0">
+                  <b id="headsupText">Receiving</b>
+                  <span class="meter" style="display: block"><i id="headsupBar"></i></span>
+                </span>
+              </div>
+              <div class="photo" id="photo" hidden>
+                <div id="photoPic"></div>
+                <div class="sheet" id="sheet">
+                  <p>Share 1 photo</p>
+                  <div class="apps">
+                    <button id="shareTo"><i>C</i>Send to computer</button>
+                    <span><i></i>Messages</span><span><i></i>Mail</span><span><i></i>Drive</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <svg class="ring" aria-hidden="true">
+              <rect class="track" x="1.5" y="1.5" rx="33" pathLength="1" />
+              <rect class="fill" id="ring" x="1.5" y="1.5" rx="33" pathLength="1" />
+            </svg>
+          </div>
+        </div>
+        <div class="shelf" id="shelf"><div id="shelfItems"></div></div>
+        <div class="pill" id="pill"></div>
+      </section>
+    </main>
+
+    <script>
+      const OPTIONS = {
+        send: [
+          {
+            id: "bezel",
+            name: "A. Bezel",
+            note: "<b>The phone's edge is the progress bar.</b> The screen stays visible the whole time and the file always goes to Downloads. Calmest and fastest. Works over plain ADB, USB or Wi-Fi, with no app on the phone.",
+          },
+          {
+            id: "targets",
+            name: "B. Targets",
+            note: "<b>The screen offers destinations while you hover.</b> Drop on Downloads, on Pictures, or into the app that is open. An APK would show Install instead. Most useful, but it covers the screen. Sharing into the open app needs the helper app.",
+          },
+          {
+            id: "glass",
+            name: "C. Glass",
+            note: "<b>The file sinks in where you let go,</b> then arrives as a notification. Most playful. The notification exists on the real phone only with the helper app; without it, Capubridge draws it over the mirror.",
+          },
+        ],
+        receive: [
+          {
+            id: "handoff",
+            name: "A. Hand-off",
+            note: "<b>The card leaves the phone and flies into the workspace.</b> The helper app slides it off the real screen, Capubridge picks it up at the same edge. Arrivals stack in a corner with Open, Show in folder and Copy.",
+          },
+          {
+            id: "shelf",
+            name: "B. Shelf",
+            note: "<b>The card drops out of the bottom of the phone onto a shelf.</b> It never covers your work and stays there until you drag it out. Quieter, but hidden when the phone column is closed.",
+          },
+        ],
+      };
+      const $ = (id) => document.getElementById(id);
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const wait = (ms) => new Promise((done) => setTimeout(done, still ? Math.min(ms, 120) : ms));
+      const move = (node, frames, options) =>
+        node.animate(frames, {
+          fill: "forwards",
+          ...options,
+          duration: still ? 1 : options.duration,
+        }).finished;
+
+      let tab = "send";
+      let chosen = { send: "bezel", receive: "handoff" };
+      let run = 0;
+
+      const PALETTES = [
+        ["#f2a65a", "#8a3f5c", "#2b2140"],
+        ["#8fd3e8", "#3b7f9c", "#16323f"],
+        ["#cfe3a1", "#5c8a55", "#1f3527"],
+        ["#e9c7d6", "#9a6b94", "#33264a"],
+        ["#f5dd90", "#c2773f", "#3d2419"],
+        ["#b9c9f2", "#5a6fb3", "#1d2547"],
+      ];
+      function picture(index, width, height) {
+        const [sky, hill, ground] = PALETTES[index % PALETTES.length];
+        const sun = 22 + ((index * 17) % 56);
+        return `<svg width="${width}" height="${height}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="${sky}"/><circle cx="${sun}" cy="30" r="9" fill="#fff" opacity=".85"/><path d="M0 66 L28 42 L50 62 L74 36 L100 60 V100 H0Z" fill="${hill}"/><path d="M0 82 Q30 68 58 80 T100 76 V100 H0Z" fill="${ground}"/></svg>`;
+      }
+      const FILES = [
+        ["Harbour.jpg", "3.4 MB", 106, 80],
+        ["Trail.jpg", "1.9 MB", 60, 80],
+        ["Terrace.jpg", "2.2 MB", 106, 80],
+        ["Morning.png", "860 KB", 45, 80],
+        ["Dunes.jpg", "4.1 MB", 106, 60],
+        ["Bay.jpg", "1.2 MB", 80, 80],
+      ];
+      $("grid").innerHTML = FILES.map(
+        ([name, size, w, h], i) =>
+          `<div class="tile" data-index="${i}"><span class="pic">${picture(i, w, h)}</span><span>${name}</span><small>${size}</small></div>`,
+      ).join("");
+      for (const rect of document.querySelectorAll(".ring rect")) {
+        rect.style.width = "calc(100% - 3px)";
+        rect.style.height = "calc(100% - 3px)";
+      }
+
+      const phone = $("phone");
+      const screen = $("screen");
+      const inside = (x, y) => {
+        const box = phone.getBoundingClientRect();
+        return x > box.left && x < box.right && y > box.top && y < box.bottom;
+      };
+      const inScreen = (x, y) => {
+        const box = screen.getBoundingClientRect();
+        return { x: x - box.left, y: y - box.top };
+      };
+
+      function reset() {
+        run += 1;
+        document.querySelectorAll(".ghost, .fly, .ripple").forEach((node) => node.remove());
+        document.getAnimations().forEach((animation) => animation.cancel());
+        const variant = chosen[tab];
+        phone.className = `phone v-${variant}`;
+        $("targets").classList.remove("on");
+        document.querySelectorAll(".target").forEach((node) => node.classList.remove("hot"));
+        $("glow").style.opacity = 0;
+        $("tray").innerHTML = "";
+        $("shelfItems").innerHTML = "";
+        $("shelf").classList.remove("on");
+        const receiving = tab === "receive";
+        $("photo").hidden = !receiving;
+        $("photoPic").innerHTML = picture(1, 236, 236);
+        $("pill").textContent = receiving
+          ? "On the phone, tap Send to computer."
+          : "Drag a picture onto the phone.";
+      }
+
+      function render() {
+        document
+          .querySelectorAll("#tabs button")
+          .forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.tab === tab)));
+        $("options").innerHTML = OPTIONS[tab]
+          .map(
+            (option) =>
+              `<button data-option="${option.id}" aria-pressed="${option.id === chosen[tab]}">${option.name}</button>`,
+          )
+          .join("");
+        $("note").innerHTML = OPTIONS[tab].find((option) => option.id === chosen[tab]).note;
+        reset();
+      }
+
+      function hover(x, y) {
+        const over = inside(x, y);
+        const variant = chosen.send;
+        phone.classList.toggle("near", over);
+        if (variant === "bezel") {
+          $("pill").textContent = over
+            ? "Let go to send to Downloads"
+            : "Drag a picture onto the phone.";
+        }
+        if (variant === "targets") {
+          $("targets").classList.toggle("on", over);
+          for (const node of document.querySelectorAll(".target")) {
+            const box = node.getBoundingClientRect();
+            node.classList.toggle("hot", over && y > box.top - 5 && y < box.bottom + 5);
+          }
+        }
+        if (variant === "glass") {
+          const at = inScreen(x, y);
+          $("glow").style.left = `${at.x}px`;
+          $("glow").style.top = `${at.y}px`;
+          $("glow").style.opacity = over ? 1 : 0;
+        }
+        return over;
+      }
+
+      function makeGhost(index) {
+        const [, , w, h] = FILES[index];
+        const ghost = document.createElement("div");
+        ghost.className = "ghost";
+        ghost.innerHTML = picture(index, w, h);
+        document.body.append(ghost);
+        return ghost;
+      }
+      const place = (ghost, x, y) => {
+        ghost.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(-3deg)`;
+      };
+      const sink = (ghost, from, to, scale) =>
+        move(
+          ghost,
+          [
+            {
+              transform: `translate(${from.x}px, ${from.y}px) translate(-50%, -50%) rotate(-3deg)`,
+              opacity: 1,
+            },
+            {
+              transform: `translate(${to.x}px, ${to.y}px) translate(-50%, -50%) scale(${scale})`,
+              opacity: 0,
+            },
+          ],
+          { duration: 340, easing: "cubic-bezier(0.5, 0, 0.2, 1)" },
+        ).then(() => ghost.remove());
+      const done = (text, link) =>
+        ($("pill").innerHTML = `<span class="tick">✓</span>${text}<a>${link}</a>`);
+
+      async function send(index, ghost, x, y) {
+        const token = run;
+        const live = () => token === run;
+        const [name, size] = FILES[index];
+        const variant = chosen.send;
+        const box = phone.getBoundingClientRect();
+        phone.classList.remove("near");
+        phone.classList.add("busy");
+        $("pill").textContent = `Sending ${name}, ${size}`;
+
+        if (variant === "bezel") {
+          sink(ghost, { x, y }, { x: box.left + box.width / 2, y: box.top + box.height / 2 }, 0.2);
+          await move(
+            $("ring"),
+            [
+              { strokeDashoffset: 1, opacity: 1 },
+              { strokeDashoffset: 0.45, opacity: 1, offset: 0.5 },
+              { strokeDashoffset: 0, opacity: 1 },
+            ],
+            { duration: 1500, easing: "ease-in-out" },
+          );
+          if (!live()) return;
+          done(`${name} is in Downloads`, "Open");
+          await move(
+            $("ring"),
+            [
+              { strokeDashoffset: 0, opacity: 1 },
+              { strokeDashoffset: 0, opacity: 0 },
+            ],
+            {
+              duration: 600,
+              easing: "ease-out",
+            },
+          );
+        }
+
+        if (variant === "targets") {
+          const target = document.querySelector(".target.hot") ?? document.querySelector(".target");
+          target.classList.add("hot");
+          const at = target.getBoundingClientRect();
+          sink(ghost, { x, y }, { x: at.left + at.width / 2, y: at.top + at.height / 2 }, 0.25);
+          await move(
+            target.querySelector("i"),
+            [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+            {
+              duration: 1400,
+              easing: "ease-in-out",
+            },
+          );
+          if (!live()) return;
+          await wait(260);
+          if (!live()) return;
+          $("targets").classList.remove("on");
+          done(`${name} went to ${target.dataset.name}`, "Open");
+        }
+
+        if (variant === "glass") {
+          $("glow").style.opacity = 0;
+          sink(ghost, { x, y }, { x, y }, 0.08);
+          const at = inScreen(x, y);
+          await wait(200);
+          if (!live()) return;
+          for (let i = 0; i < 3; i += 1) {
+            const ripple = document.createElement("div");
+            ripple.className = "ripple";
+            ripple.style.left = `${at.x}px`;
+            ripple.style.top = `${at.y}px`;
+            screen.append(ripple);
+            move(
+              ripple,
+              [
+                { transform: "scale(0.2)", opacity: 0.9 },
+                { transform: `scale(${11 - i * 2})`, opacity: 0 },
+              ],
+              {
+                duration: 1100,
+                delay: i * 130,
+                easing: "cubic-bezier(0.1, 0.7, 0.3, 1)",
+              },
+            ).then(
+              () => ripple.remove(),
+              () => ripple.remove(),
+            );
+          }
+          $("headsupPic").innerHTML = picture(index, 38, 38);
+          $("headsupText").textContent = `Receiving ${name}`;
+          await move($("headsup"), [{ transform: "translateY(-130px)" }, { transform: "none" }], {
+            duration: 460,
+            delay: 260,
+            easing: "cubic-bezier(0.2, 0.9, 0.2, 1)",
+          });
+          await move($("headsupBar"), [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+            duration: 1100,
+            easing: "ease-in-out",
+          });
+          if (!live()) return;
+          $("headsupText").textContent = "Saved in Downloads";
+          done(`${name} is in Downloads`, "Open");
+          await wait(1300);
+          if (!live()) return;
+          await move($("headsup"), [{ transform: "none" }, { transform: "translateY(-130px)" }], {
+            duration: 300,
+            easing: "ease-in",
+          });
+        }
+        if (live()) phone.classList.remove("busy");
+      }
+
+      const card = () =>
+        `<div class="card">${picture(1, 52, 52)}<div style="min-width:0"><div>Trail.jpg</div><div class="sub">From the phone, 1.9 MB</div><div class="acts"><span>Open</span><span>Show in folder</span><span>Copy</span></div></div></div>`;
+
+      async function receive() {
+        const token = run;
+        const live = () => token === run;
+        const variant = chosen.receive;
+        const down = variant === "shelf";
+        await move($("sheet"), [{ transform: "none" }, { transform: "translateY(100%)" }], {
+          duration: 260,
+          easing: "ease-in",
+        });
+        if (!live()) return;
+        await move(
+          $("photoPic"),
+          [
+            { transform: "none", borderRadius: "0", opacity: 1 },
+            { transform: "scale(0.42)", borderRadius: "14px", opacity: 1 },
+          ],
+          { duration: 340, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+        );
+        if (!live()) return;
+        $("pill").textContent = "Receiving Trail.jpg";
+        const exit = down ? "translateY(360px) scale(0.42)" : "translateX(-240px) scale(0.42)";
+        const leaving = move($("photoPic"), [{ transform: "scale(0.42)" }, { transform: exit }], {
+          duration: 420,
+          easing: "cubic-bezier(0.6, 0, 0.8, 0.4)",
+        });
+
+        if (down) {
+          await leaving;
+          if (!live()) return;
+          $("shelfItems").innerHTML = card();
+          $("shelf").classList.add("on");
+          await move(
+            $("shelfItems").firstElementChild,
+            [
+              { transform: "translateY(-46px)", opacity: 0 },
+              { transform: "none", opacity: 1 },
+            ],
+            {
+              duration: 420,
+              easing: "cubic-bezier(0.2, 1.1, 0.3, 1)",
+            },
+          );
+        } else {
+          await wait(230);
+          if (!live()) return;
+          const frame = $("window").getBoundingClientRect();
+          const edge = screen.getBoundingClientRect();
+          $("tray").innerHTML = card();
+          const landed = $("tray").firstElementChild;
+          const goal = landed.querySelector("svg").getBoundingClientRect();
+          landed.style.opacity = 0;
+          const fly = document.createElement("div");
+          fly.className = "fly";
+          fly.innerHTML = picture(1, 96, 96);
+          fly.style.left = `${edge.left - frame.left - 104}px`;
+          fly.style.top = `${edge.top - frame.top + edge.height / 2 - 54}px`;
+          $("window").append(fly);
+          const start = fly.getBoundingClientRect();
+          const dx = goal.left + goal.width / 2 - (start.left + start.width / 2);
+          const dy = goal.top + goal.height / 2 - (start.top + start.height / 2);
+          await move(
+            fly,
+            [
+              { transform: "translateX(90px) scale(0.9)", opacity: 0 },
+              { transform: "translate(-34px, -26px) rotate(-4deg)", opacity: 1, offset: 0.42 },
+              { transform: `translate(${dx}px, ${dy}px) scale(0.52)`, opacity: 1 },
+            ],
+            { duration: 860, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+          );
+          if (!live()) return;
+          fly.remove();
+          landed.style.opacity = 1;
+          move(
+            landed,
+            [
+              { transform: "scale(0.97)", opacity: 0.4 },
+              { transform: "none", opacity: 1 },
+            ],
+            {
+              duration: 240,
+              easing: "ease-out",
+            },
+          );
+        }
+        if (!live()) return;
+        done("Saved in Downloads on this computer", "Show");
+        $("photo").hidden = true;
+      }
+
+      async function play() {
+        reset();
+        if (tab === "receive") {
+          await wait(350);
+          return receive();
+        }
+        const token = run;
+        const tile = document.querySelector('.tile[data-index="1"]').getBoundingClientRect();
+        const box = phone.getBoundingClientRect();
+        const from = { x: tile.left + tile.width / 2, y: tile.top + 48 };
+        const to = { x: box.left + box.width * 0.52, y: box.top + box.height * 0.36 };
+        const ghost = makeGhost(1);
+        const started = performance.now();
+        const length = still ? 1 : 1000;
+        await new Promise((finish) => {
+          const step = (now) => {
+            if (token !== run) return finish();
+            const t = Math.min(1, (now - started) / length);
+            const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+            const x = from.x + (to.x - from.x) * eased;
+            const y = from.y + (to.y - from.y) * eased - Math.sin(Math.PI * eased) * 40;
+            place(ghost, x, y);
+            hover(x, y);
+            if (t < 1) requestAnimationFrame(step);
+            else finish();
+          };
+          requestAnimationFrame(step);
+        });
+        await wait(450);
+        if (token === run) await send(1, ghost, to.x, to.y);
+      }
+
+      const quiet = (promise) =>
+        promise.catch((error) => {
+          if (error.name !== "AbortError") throw error;
+        });
+
+      $("grid").addEventListener("pointerdown", (event) => {
+        const tile = event.target.closest(".tile");
+        if (!tile || tab !== "send") return;
+        event.preventDefault();
+        reset();
+        const index = Number(tile.dataset.index);
+        const ghost = makeGhost(index);
+        place(ghost, event.clientX, event.clientY);
+        const onMove = (e) => {
+          place(ghost, e.clientX, e.clientY);
+          hover(e.clientX, e.clientY);
+        };
+        const stop = (e) => {
+          removeEventListener("pointermove", onMove);
+          removeEventListener("pointerup", stop);
+          removeEventListener("pointercancel", stop);
+          if (e.type === "pointerup" && inside(e.clientX, e.clientY)) {
+            void quiet(send(index, ghost, e.clientX, e.clientY));
+          } else {
+            ghost.remove();
+            reset();
+          }
+        };
+        addEventListener("pointermove", onMove);
+        addEventListener("pointerup", stop);
+        addEventListener("pointercancel", stop);
+      });
+      $("tabs").addEventListener("click", (event) => {
+        if (!event.target.dataset.tab) return;
+        tab = event.target.dataset.tab;
+        render();
+      });
+      $("options").addEventListener("click", (event) => {
+        if (!event.target.dataset.option) return;
+        chosen[tab] = event.target.dataset.option;
+        render();
+        void quiet(play());
+      });
+      $("shareTo").addEventListener("click", () => {
+        run += 1;
+        void quiet(receive());
+      });
+      $("play").addEventListener("click", () => void quiet(play()));
+      render();
+    </script>
+  </body>
+</html>

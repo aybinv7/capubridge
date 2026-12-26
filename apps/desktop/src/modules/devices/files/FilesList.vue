@@ -6,10 +6,10 @@ import IconAction from "@/shared/components/presentation/IconAction.vue";
 import { useFixedVirtualList } from "@/shared/composables/useFixedVirtualList";
 import { scrollTopToReveal } from "@/shared/list/grid";
 import { optionId, rowStateClass } from "@/shared/list/rowState";
-import FileGlyph from "./FileGlyph.vue";
 import { modifiedCell, sizeCell } from "./fileCells";
 import { isFolderEntry, type DeviceFileListEntry } from "./filePaths";
 import { FILE_LIST_COLUMNS, FILE_ROW_HEIGHT } from "./filesView";
+import FileThumbnail from "./thumbnails/FileThumbnail.vue";
 
 const props = defineProps<{
   entries: readonly DeviceFileListEntry[];
@@ -89,7 +89,7 @@ defineExpose({ reveal, isRendered, columns: () => 1 });
       @contextmenu="emit('menu', item.data)"
     >
       <span class="flex min-w-0 items-center gap-2">
-        <FileGlyph :entry="item.data" />
+        <FileThumbnail :entry="item.data" variant="row" />
         <span
           class="truncate"
           :class="item.data.noAccess ? 'text-muted-foreground' : 'text-foreground'"

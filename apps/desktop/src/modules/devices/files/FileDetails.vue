@@ -5,8 +5,11 @@ import { Button } from "@capubridge/cladd";
 import CopyAction from "@/shared/components/presentation/CopyAction.vue";
 import FileGlyph from "./FileGlyph.vue";
 import { modifiedCell } from "./fileCells";
-import { entryKindLabel, formatFileEntrySize } from "./fileKinds";
+import { entryKindLabel, formatFileEntrySize, isPictureOrVideo } from "./fileKinds";
 import { isFolderEntry, type DeviceFileListEntry } from "./filePaths";
+import { clipLength } from "./thumbnails/clipLength";
+import FilePreview from "./thumbnails/FilePreview.vue";
+import { useFileThumbnails } from "./thumbnails/useFileThumbnails";
 
 const props = defineProps<{
   entry: DeviceFileListEntry | null;
@@ -20,6 +23,27 @@ const emit = defineEmits<{
   delete: [];
 }>();
 
+const thumbnails = useFileThumbnails();
+const pictured = computed(() =>
+  props.entry && !props.entry.noAccess && isPictureOrVideo(props.entry) ? props.entry : null,
+);
+const mediaFacts = computed(() => {
+  const media = pictured.value ? thumbnails.mediaOf(pictured.value) : null;
+  if (!media) return [];
+  const list = [];
+  if (media.width && media.height) {
+    list.push({
+      label: "Dimensions",
+      value: `${media.width} × ${media.height}`,
+      mono: true,
+      raw: null,
+    });
+  }
+  if (media.durationMs) {
+    list.push({ label: "Length", value: clipLength(media.durationMs), mono: true, raw: null });
+  }
+  return list;
+});
 const folder = computed(() => (props.entry ? isFolderEntry(props.entry) : false));
 const facts = computed(() => {
   const entry = props.entry;
@@ -34,6 +58,7 @@ const facts = computed(() => {
       mono: true,
       raw: null,
     },
+    ...mediaFacts.value,
     { label: "Modified", value: modifiedCell(entry), mono: false, raw: entry.modified || null },
     {
       label: "Permissions",
@@ -49,7 +74,9 @@ const facts = computed(() => {
   <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
     <template v-if="props.entry">
       <header class="flex flex-col items-start gap-2">
+        <FilePreview v-if="pictured" :entry="pictured" class="mb-1" @open="emit('open')" />
         <span
+          v-else
           class="grid size-12 place-items-center rounded-well bg-surface-cut shadow-cut"
           aria-hidden="true"
         >

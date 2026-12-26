@@ -9,19 +9,28 @@ import FileDetails from "./FileDetails.vue";
 import FileMenu from "./FileMenu.vue";
 import FilesGrid from "./FilesGrid.vue";
 import FilesList from "./FilesList.vue";
+import { DOWNLOADS_FOLDER } from "./filesView";
 import FilesListHeader from "./FilesListHeader.vue";
 import FilesSidebar from "./FilesSidebar.vue";
 import FilesState from "./FilesState.vue";
 import FilesToolbar from "./FilesToolbar.vue";
+import { useDeviceSendStore } from "@/stores/deviceSend.store";
 import { isFolderEntry, type DeviceFileListEntry } from "./filePaths";
 import { useFileActions } from "./useFileActions";
 import { useFileBrowser } from "./useFileBrowser";
 import { useFileViewer } from "./useFileViewer";
 import { useFilesCommands } from "./useFilesCommands";
 import { useFilesKeyboard } from "./useFilesKeyboard";
+import { provideFileThumbnails } from "./thumbnails/useFileThumbnails";
 import FileViewerDialog from "./viewer/FileViewerDialog.vue";
 
 const browser = useFileBrowser();
+provideFileThumbnails({
+  serial: browser.serial,
+  dir: browser.dir,
+  scope: browser.scope,
+  entries: browser.entries,
+});
 const viewer = useFileViewer(browser.serial, browser.entries);
 const actions = useFileActions(browser.serial, {
   beforeDelete: browser.rememberNeighbour,
@@ -74,6 +83,15 @@ const { onKeydown } = useFilesKeyboard({
 });
 
 useFilesCommands({ browser });
+
+const sends = useDeviceSendStore();
+watch(
+  () => sends.lastArrival,
+  (arrival) => {
+    if (arrival?.serial !== browser.serial.value) return;
+    if (browser.dir.value.startsWith(DOWNLOADS_FOLDER)) void browser.refresh();
+  },
+);
 
 watch(browser.dir, () => {
   viewer.close();

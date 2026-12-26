@@ -4,6 +4,7 @@ import { useUIStore } from "@/stores/ui.store";
 import SettingsCard from "./components/SettingsCard.vue";
 import SettingsPage from "./components/SettingsPage.vue";
 import SettingsRow from "./components/SettingsRow.vue";
+import NearbySharing from "./devices/NearbySharing.vue";
 import RememberedPhones from "./devices/RememberedPhones.vue";
 import { useSettingsClose } from "./useSettingsClose";
 
@@ -17,6 +18,8 @@ function connectOverWifi() {
 
 <template>
   <SettingsPage title="Devices" description="How Capubridge reaches phones and browsers.">
+    <NearbySharing />
+
     <RememberedPhones @connect="connectOverWifi" />
 
     <SettingsCard title="Android">

@@ -4,10 +4,10 @@ import { useElementSize } from "@vueuse/core";
 import { useFixedVirtualList } from "@/shared/composables/useFixedVirtualList";
 import { chunkRows, columnsFor, scrollTopToReveal } from "@/shared/list/grid";
 import { optionId, rowStateClass } from "@/shared/list/rowState";
-import FileGlyph from "./FileGlyph.vue";
 import { formatSizeLabel } from "./fileKinds";
 import type { DeviceFileListEntry } from "./filePaths";
 import { FILE_TILE } from "./filesView";
+import FileThumbnail from "./thumbnails/FileThumbnail.vue";
 
 const PADDING = 12;
 
@@ -76,14 +76,14 @@ defineExpose({ reveal, isRendered, columns: () => columnCount.value });
         :key="entry.path"
         role="option"
         :aria-selected="entry.path === props.selected"
-        class="m-0.5 flex min-w-0 cursor-default flex-col items-center justify-start gap-1.5 rounded-well px-2 pt-3"
+        class="m-0.5 flex min-w-0 cursor-default flex-col items-center justify-start gap-1.5 rounded-well px-2 pt-2"
         :class="rowStateClass(entry.path === props.selected)"
         :title="entry.path"
         @click="onClick($event, entry)"
         @dblclick="emit('open', entry)"
         @contextmenu="emit('menu', entry)"
       >
-        <FileGlyph :entry="entry" :size="32" />
+        <FileThumbnail :entry="entry" variant="tile" />
         <span
           class="line-clamp-2 h-8 w-full text-center text-xs leading-4 [overflow-wrap:anywhere] text-foreground"
         >

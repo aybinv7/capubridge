@@ -9,6 +9,7 @@ import { useInspectStore } from "@/stores/inspect.store";
 import { useTargetsStore } from "@/stores/targets.store";
 import { useThisPcBrowserStore } from "@/stores/thisPcBrowser.store";
 import { useLocalTabs } from "@/composables/useLocalTabs";
+import type { SendDestination } from "@/types/deviceSend.types";
 import { useMirrorViewportWidth } from "./useMirrorViewportWidth";
 import { useLocalWebviewViewport } from "./useLocalWebviewViewport";
 import { AndroidKey, useMirrorStream } from "./useMirrorStream";
@@ -24,12 +25,15 @@ import { useLocalPageAddress, type ReloadKind } from "./useLocalPageAddress";
 import { useLiveTabIdentity } from "./useLiveTabIdentity";
 import { usePageHoverForwarding } from "./usePageHoverForwarding";
 import MirrorStateOverlay from "./MirrorStateOverlay.vue";
+import PhoneDropLayer from "./fileDrop/PhoneDropLayer.vue";
+import NearbyPhoneStage from "./nearby/NearbyPhoneStage.vue";
 import WebViewportBar from "./WebViewportBar.vue";
 import { describeMirrorStatus } from "./mirrorStatus";
 import { orientationOfSize } from "./deviceRotation";
 import { useMirrorFrameStats } from "./useMirrorFrameStats";
 import { useMirrorRecordingClock } from "./useMirrorRecordingClock";
 import { useMirrorCommands } from "./useMirrorCommands";
+import { useNearbyStandIn } from "./useNearbyStandIn";
 
 /** Waits for a column drag to pause before laying the page out again at the new size. */
 const AREA_SETTLE_MS = 80;
@@ -95,11 +99,21 @@ const streamSerial = computed(() => {
   const target = selectedTarget.value;
   return target?.source === "adb" ? (target.deviceSerial ?? null) : null;
 });
+const dropDestination = computed<SendDestination | null>(() =>
+  streamSerial.value ? { kind: "adb", serial: streamSerial.value } : null,
+);
 const streamOrientation = computed(() =>
   orientationOfSize(mirrorStore.deviceWidth, mirrorStore.deviceHeight),
 );
+const { phone: standIn, debuggingOff } = useNearbyStandIn({
+  hasScreen: () =>
+    selectedTarget.value?.source === "chrome" ||
+    devicesStore.onlineDevices.some((device) => device.serial === streamSerial.value),
+  isLocal: () => localMode.value,
+});
+const hasStandIn = computed(() => standIn.value !== null);
 const streamWanted = computed(
-  () => mirrorStore.isOpen && !mirrorStore.isDetached && !localMode.value,
+  () => mirrorStore.isOpen && !mirrorStore.isDetached && !localMode.value && !hasStandIn.value,
 );
 const { frames } = useMirrorFrameStats(readFrames, streamWanted);
 const { timecode: recordingTimecode } = useMirrorRecordingClock(
@@ -194,7 +208,7 @@ watch(
         void stopStream().then(() => localViewport.syncAndApply());
         return;
       }
-      void startStream();
+      if (!hasStandIn.value) void startStream();
       return;
     }
 
@@ -207,12 +221,17 @@ watch(
 watch(
   () => devicesStore.selectedDevice?.serial,
   () => {
-    if (localMode.value) return;
+    if (localMode.value || hasStandIn.value) return;
     if (mirrorStore.isOpen && !mirrorStore.isDetached) {
       void stopStream().then(() => startStream());
     }
   },
 );
+
+watch(hasStandIn, (standing) => {
+  if (!mirrorStore.isOpen || mirrorStore.isDetached || localMode.value) return;
+  void stopStream().then(() => (standing ? undefined : startStream()));
+});
 
 watch(
   () => [targetsStore.selectedTarget?.id ?? null, localMode.value] as const,
@@ -222,7 +241,7 @@ watch(
         void stopStream().then(() => localViewport.syncAndApply());
         return;
       }
-      void stopStream().then(() => startStream());
+      if (!hasStandIn.value) void stopStream().then(() => startStream());
     }
   },
 );
@@ -395,94 +414,100 @@ useMirrorCommands({
     <div
       class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-surface border border-border-subtle bg-surface-0 shadow-bevel"
     >
-      <LocalBrowserChrome
-        v-if="localMode"
-        :url="localPage.url.value"
-        :loading="localPage.loading.value"
-        :side="mirrorStore.side"
-        :rendered-width="renderedWidth"
-        :area="frameArea"
-        @reload="handleLocalReload"
-        @go="handleLocalGo"
-        @invalid="handleInvalidAddress"
-        @toggle-side="mirrorStore.setSide(mirrorStore.side === 'right' ? 'left' : 'right')"
-      />
-      <MirrorTopBar
-        v-else
-        :status="status"
-        :is-recording="mirrorStore.isRecording"
-        :recording-timecode="recordingTimecode"
-        :can-capture="canUseStreamActions"
-        :android-mode="androidMode"
-        :laser-mode="mirrorStore.laserMode"
-        :side="mirrorStore.side"
-        @screenshot="captureScreenshot"
-        @toggle-record="toggleRecord"
-        @detach="handleDetach"
-        @toggle-laser="mirrorStore.laserMode = !mirrorStore.laserMode"
-        @toggle-side="mirrorStore.setSide(mirrorStore.side === 'right' ? 'left' : 'right')"
-        @launch-scrcpy="launchExternalScrcpy"
-        @refresh="handleRefresh"
-      />
-
-      <NewTabPage
-        v-if="localMode && browser.showingNewTab"
-        class="min-h-0 flex-1"
-        @open="openInNewTab"
-      />
-
-      <WebViewportBar
-        v-if="!androidMode && !localMode"
-        :rendered-width="renderedWidth"
-        :area="null"
-      />
-
-      <MirrorDeviceFrame
-        v-if="!(localMode && browser.showingNewTab)"
-        ref="deviceFrameRef"
-        :device-width="mirrorStore.deviceWidth"
-        :device-height="mirrorStore.deviceHeight"
-        :bare="isWebPreview"
-        :class="androidMode ? '' : 'mb-2'"
-      >
-        <LocalWebviewHost v-if="localMode" :target="selectedTab" />
-        <MirrorStream
+      <NearbyPhoneStage v-if="standIn" :phone="standIn" :debugging-off="debuggingOff" />
+      <div v-show="!standIn" class="flex min-h-0 flex-1 flex-col">
+        <LocalBrowserChrome
+          v-if="localMode"
+          :url="localPage.url.value"
+          :loading="localPage.loading.value"
+          :side="mirrorStore.side"
+          :rendered-width="renderedWidth"
+          :area="frameArea"
+          @reload="handleLocalReload"
+          @go="handleLocalGo"
+          @invalid="handleInvalidAddress"
+          @toggle-side="mirrorStore.setSide(mirrorStore.side === 'right' ? 'left' : 'right')"
+        />
+        <MirrorTopBar
           v-else
-          :use-canvas="useScrcpyCanvas"
-          :is-connected="isConnected"
+          :status="status"
+          :is-recording="mirrorStore.isRecording"
+          :recording-timecode="recordingTimecode"
+          :can-capture="canUseStreamActions"
+          :android-mode="androidMode"
           :laser-mode="mirrorStore.laserMode"
+          :side="mirrorStore.side"
+          @screenshot="captureScreenshot"
+          @toggle-record="toggleRecord"
+          @detach="handleDetach"
+          @toggle-laser="mirrorStore.laserMode = !mirrorStore.laserMode"
+          @toggle-side="mirrorStore.setSide(mirrorStore.side === 'right' ? 'left' : 'right')"
+          @launch-scrcpy="launchExternalScrcpy"
+          @refresh="handleRefresh"
+        />
+
+        <NewTabPage
+          v-if="localMode && browser.showingNewTab"
+          class="min-h-0 flex-1"
+          @open="openInNewTab"
+        />
+
+        <WebViewportBar
+          v-if="!androidMode && !localMode"
+          :rendered-width="renderedWidth"
+          :area="null"
+        />
+
+        <MirrorDeviceFrame
+          v-if="!(localMode && browser.showingNewTab)"
+          ref="deviceFrameRef"
           :device-width="mirrorStore.deviceWidth"
           :device-height="mirrorStore.deviceHeight"
-          :inspect-mode="inspectStore.inspectMode"
-          :forward-hover="forwardHover"
-          @hover="pageHover.move"
-          @touch="sendTouch"
-          @wheel="sendWheel"
-          @navigation="handleStreamNavigation"
-          @keyboard="sendKeyboard"
-          @inspect-hover="handleInspectHover"
-          @inspect-select="handleInspectSelect"
-          @inspect-leave="handleInspectLeave"
-          @canvas-ready="setCanvasElement"
+          :bare="isWebPreview"
+          :class="androidMode ? '' : 'mb-2'"
         >
-          <template #state>
-            <MirrorStateOverlay
-              :phase="status.phase"
-              :error="streamError"
-              :detached="mirrorStore.isDetached"
-              @restart="startStream"
-            />
+          <LocalWebviewHost v-if="localMode" :target="selectedTab" />
+          <MirrorStream
+            v-else
+            :use-canvas="useScrcpyCanvas"
+            :is-connected="isConnected"
+            :laser-mode="mirrorStore.laserMode"
+            :device-width="mirrorStore.deviceWidth"
+            :device-height="mirrorStore.deviceHeight"
+            :inspect-mode="inspectStore.inspectMode"
+            :forward-hover="forwardHover"
+            @hover="pageHover.move"
+            @touch="sendTouch"
+            @wheel="sendWheel"
+            @navigation="handleStreamNavigation"
+            @keyboard="sendKeyboard"
+            @inspect-hover="handleInspectHover"
+            @inspect-select="handleInspectSelect"
+            @inspect-leave="handleInspectLeave"
+            @canvas-ready="setCanvasElement"
+          >
+            <template #state>
+              <MirrorStateOverlay
+                :phase="status.phase"
+                :error="streamError"
+                :detached="mirrorStore.isDetached"
+                @restart="startStream"
+              />
+            </template>
+          </MirrorStream>
+          <template v-if="androidMode" #bezel="{ radius }">
+            <PhoneDropLayer :destination="dropDestination" :radius="radius" />
           </template>
-        </MirrorStream>
-      </MirrorDeviceFrame>
+        </MirrorDeviceFrame>
 
-      <div v-if="androidMode" class="shrink-0 p-2">
-        <MirrorDeviceBar
-          :serial="streamSerial"
-          :stream-orientation="streamOrientation"
-          :disabled="!streamSerial"
-          @keyevent="sendKey"
-        />
+        <div v-if="androidMode" class="shrink-0 p-2">
+          <MirrorDeviceBar
+            :serial="streamSerial"
+            :stream-orientation="streamOrientation"
+            :disabled="!streamSerial"
+            @keyevent="sendKey"
+          />
+        </div>
       </div>
     </div>
   </aside>

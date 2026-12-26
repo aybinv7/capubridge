@@ -5,6 +5,8 @@ import { Dialog, ListButton } from "@capubridge/cladd";
 import { useActiveContextStore } from "@/stores/activeContext.store";
 import { useLocalTabs } from "@/composables/useLocalTabs";
 import { useDevicesStore } from "@/stores/devices.store";
+import { useMirrorStore } from "@/stores/mirror.store";
+import { useNearbyPhonesStore } from "@/stores/nearbyPhones.store";
 import type { DeviceManagerPanel } from "@/stores/ui.store";
 import IconAction from "@/shared/components/presentation/IconAction.vue";
 import ConnectDevicePanel from "./ConnectDevicePanel.vue";
@@ -22,6 +24,8 @@ const emit = defineEmits<{ close: []; selectDevice: [serial: string] }>();
 
 const devicesStore = useDevicesStore();
 const context = useActiveContextStore();
+const mirror = useMirrorStore();
+const nearby = useNearbyPhonesStore();
 
 const manager = useDeviceManager({
   open: toRef(props, "open"),
@@ -90,6 +94,7 @@ const ENTRY_KEYS = new Set(["ArrowDown", "ArrowUp", "Home", "End"]);
  * the rows, starting from the viewed one.
  */
 async function onOpened() {
+  void nearby.look();
   await nextTick();
   root.value?.querySelector<HTMLElement>("[data-roving-region='devices']")?.focus();
 }
@@ -102,7 +107,16 @@ function openThisPc() {
 
 function pickDevice(serial: string) {
   localTabs.leaveThisPc();
+  nearby.unpin();
   void manager.selectDevice(serial);
+}
+
+/** Without debugging there is nothing to inspect: the phone just takes the screen's place. */
+function pickNearby(fingerprint: string) {
+  localTabs.leaveThisPc();
+  nearby.show(fingerprint);
+  mirror.open();
+  emit("close");
 }
 
 function showConnect() {
@@ -147,12 +161,14 @@ function showEmulators() {
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
           <DeviceManagerDeviceList
             :devices="devicesStore.devices"
+            :nearby-phones="nearby.phones"
             :local-device-name="manager.localDeviceName.value"
             :local-viewed="activePanel === 'local'"
             :viewed-serial="activePanel === 'device' ? viewedSerial : null"
             :forgetting-serial="manager.forgettingSerial.value"
             @select-local="openThisPc"
             @select-device="pickDevice"
+            @select-nearby="pickNearby"
             @forget-device="manager.forgetDevice($event)"
           />
         </div>

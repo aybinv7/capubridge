@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "3.4.0"
+version = "3.5.0"
 description = "Desktop debugging toolkit for Android WebView applications"
 authors = ["CapuBridge contributors"]
 license = "MIT"
@@ -31,7 +31,16 @@ tauri-plugin-clipboard-manager = "2.3.2"
 tauri-plugin-log = "2"
 tauri-plugin-shell = "2"
 shellexpand = "3"
-tokio = { version = "1", features = ["time", "sync", "macros", "rt", "net", "process"] }
+tokio = { version = "1", features = [
+  "time",
+  "sync",
+  "macros",
+  "rt",
+  "net",
+  "process",
+  "fs",
+  "io-util",
+] }
 sysinfo = "0.33"
 which = "7"
 reqwest = { version = "0.12", features = ["json"] }
@@ -50,6 +59,7 @@ axum = { version = "0.8", default-features = false, features = [
   "tokio",
   "json",
   "macros",
+  "query",
 ] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.6", features = ["cors"] }
@@ -64,12 +74,26 @@ rmcp = { version = "2.2", features = [
   "schemars",
 ] }
 schemars = "1"
-tokio-util = "0.7"
+tokio-util = { version = "0.7", features = ["io"] }
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
 uuid = { version = "1", features = ["v4"] }
 keyring = { version = "3.0.3", features = ["windows-native"] }
 qrcodegen = "1.8"
 getrandom = "0.3"
 mdns-sd = { version = "0.21", default-features = false }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring"] }
+sha2 = "0.10"
+socket2 = "0.6"
+if-addrs = "0.15"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+arboard = { version = "3.6", default-features = false, features = [
+  "image-data",
+  "wayland-data-control",
+] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
@@ -83,4 +107,6 @@ windows-core = "0.61"
 
 [dev-dependencies]
 rmcp = { version = "2.2", features = ["client", "transport-streamable-http-client-reqwest"] }
-rustls = { version = "0.23", default-features = false, features = ["ring"] }
+
+[profile.dev.package."*"]
+debug = false

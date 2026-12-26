@@ -7,6 +7,7 @@ import { useInspectStore } from "@/stores/inspect.store";
 import { useTargetsStore } from "@/stores/targets.store";
 import { useDeviceNamesStore } from "@/stores/deviceNames.store";
 import { restoreSelectedDeviceSerial } from "@/composables/useSessionPersistence";
+import type { SendDestination } from "@/types/deviceSend.types";
 import type { ADBDevice } from "@/types/adb.types";
 import { listenEvent } from "@/runtime/ipc/client";
 import { AndroidKey, useMirrorStream } from "./useMirrorStream";
@@ -20,9 +21,13 @@ import DetachedMirrorHeader from "./DetachedMirrorHeader.vue";
 import DetachedMirrorTitleBar from "./DetachedMirrorTitleBar.vue";
 import DetachedMirrorCompactRail from "./DetachedMirrorCompactRail.vue";
 import MirrorStateOverlay from "./MirrorStateOverlay.vue";
+import PhoneDropLayer from "./fileDrop/PhoneDropLayer.vue";
 import { deriveMirrorPhase } from "./mirrorStatus";
 import { useMirrorFrameStats } from "./useMirrorFrameStats";
 import { orientationOfSize } from "./deviceRotation";
+
+/** The corner of the phone in this window, `rounded-[0.75rem]`. */
+const WINDOW_CORNER_PX = 12;
 
 const mirrorStore = useMirrorStore();
 const devicesStore = useDevicesStore();
@@ -63,6 +68,9 @@ const streamSerial = computed(() => {
   const device = devicesStore.selectedDevice;
   return device?.status === "online" ? device.serial : null;
 });
+const dropDestination = computed<SendDestination | null>(() =>
+  streamSerial.value ? { kind: "adb", serial: streamSerial.value } : null,
+);
 const streamOrientation = computed(() =>
   orientationOfSize(mirrorStore.deviceWidth, mirrorStore.deviceHeight),
 );
@@ -461,7 +469,7 @@ function toggleRecord() {
         style="-webkit-app-region: no-drag"
       >
         <div
-          class="max-w-full overflow-hidden shadow-2xl ring-1 ring-white/5"
+          class="relative max-w-full overflow-hidden shadow-2xl ring-1 ring-white/5"
           :class="immersiveMode ? 'rounded-none' : 'rounded-[0.75rem]'"
           :style="{
             width: `${screenBoundPhoneWidth}px`,
@@ -493,6 +501,11 @@ function toggleRecord() {
               />
             </template>
           </MirrorStream>
+          <PhoneDropLayer
+            v-if="isAndroidStream"
+            :destination="dropDestination"
+            :radius="immersiveMode ? 0 : WINDOW_CORNER_PX"
+          />
         </div>
 
         <Transition

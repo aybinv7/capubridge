@@ -5,6 +5,8 @@ import type {
   DeviceFileContent,
   DeviceInfo,
   FileEntry,
+  MediaEntry,
+  MediaRef,
   ReverseRule,
   WebViewSocket,
 } from "@/types/adb.types";
@@ -53,6 +55,11 @@ export interface DeviceCommandMap {
   adb_pull_file: IpcCommand<{ serial: string; path: string }, string>;
   adb_read_file: IpcCommand<{ serial: string; path: string }, DeviceFileContent>;
   adb_read_file_bytes: IpcCommand<{ serial: string; path: string; maxBytes: number }, ArrayBuffer>;
+  adb_media_index: IpcCommand<{ serial: string; path: string }, MediaEntry[]>;
+  adb_media_thumbnails: IpcCommand<
+    { serial: string; path: string; items: MediaRef[] },
+    ArrayBuffer
+  >;
   adb_open_file: IpcCommand<{ serial: string; path: string }, string>;
   adb_open_file_picker: IpcCommand<{ serial: string; path: string }, string>;
   adb_delete_file: IpcCommand<{ serial: string; path: string; isDir: boolean }, void>;

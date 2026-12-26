@@ -14,6 +14,7 @@ import { useContextCommands } from "@/app/useContextCommands";
 import { useRouteCommands } from "@/app/useRouteCommands";
 import ShellAppActions from "@/modules/app/ShellAppActions.vue";
 import { FeedbackHost } from "@/modules/feedback/public";
+import { SharingHost } from "@/modules/sharing/public";
 import { useReloadShortcut } from "@/app/useReloadShortcut";
 import { useTimelineReveals } from "@/app/useTimelineReveals";
 import { useThisPcRoutes } from "@/app/useThisPcRoutes";
@@ -33,6 +34,8 @@ import { useDrawerStore } from "@/stores/drawer.store";
 import { useDevicesStore } from "@/stores/devices.store";
 import { useUIStore } from "@/stores/ui.store";
 import { restoreSelectedDeviceSerial } from "@/composables/useSessionPersistence";
+import { useNearbyPhoneReveal } from "@/composables/useNearbyPhoneReveal";
+import { usePhoneMeetings } from "@/composables/usePhoneMeetings";
 import { useOverlayGuard } from "@/composables/useOverlayGuard";
 import { useAppTargetLabels } from "@/composables/useAppTargetLabels";
 import { useActiveContextStore } from "@/stores/activeContext.store";
@@ -67,6 +70,8 @@ useThisPcRoutes();
 useThisPcCommands();
 const { restoreThisPc } = useThisPcRestore();
 useAppTargetLabels();
+const nearbyPhone = useNearbyPhoneReveal();
+usePhoneMeetings();
 let unlistenInspectRequest: (() => void) | null = null;
 let unlistenInspectHover: (() => void) | null = null;
 let unlistenInspectSelect: (() => void) | null = null;
@@ -157,6 +162,7 @@ async function bootstrapRuntime() {
   await restoreThisPc().catch((error: unknown) => {
     console.warn("Failed to bring back the tabs of This PC", error);
   });
+  await nearbyPhone.showAtStart();
 }
 
 onMounted(() => {
@@ -301,6 +307,7 @@ onUnmounted(() => {
           </main>
 
           <WorkColumnFoot ref="footRef" @request-main-focus="focusMainContent" />
+          <SharingHost />
         </div>
 
         <Transition

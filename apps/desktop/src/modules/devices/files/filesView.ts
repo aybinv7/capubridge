@@ -3,11 +3,12 @@ export type SearchScope = "folder" | "device";
 
 export const FILE_ROW_HEIGHT = 30;
 export const FILE_LIST_COLUMNS = "grid-cols-[minmax(0,1fr)_6rem_10rem_4rem]";
-export const FILE_TILE = { width: 112, height: 104 } as const;
+export const FILE_TILE = { width: 128, height: 156 } as const;
 export const TREE_ROW_HEIGHT = 26;
 
 /** Where Files opens on a phone it has not opened before: the phone's shared storage. */
 export const HOME_FOLDER = "/storage/emulated/0";
+export const DOWNLOADS_FOLDER = `${HOME_FOLDER}/Download`;
 
 /** How often the open folder is read again; 0 means only when asked. */
 export const REFRESH_INTERVALS = [

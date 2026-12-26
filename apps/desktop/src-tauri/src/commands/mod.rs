@@ -18,6 +18,7 @@ pub mod local_webview;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 pub(crate) mod local_webview_probe;
 pub mod logcat;
+pub mod media_thumbs;
 pub mod mirror;
 pub mod mock_server;
 pub(crate) mod opfs_device_writer;

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useActiveContextStore } from "@/stores/activeContext.store";
 import { useDrawerStore } from "@/stores/drawer.store";
 import { useMirrorStore } from "@/stores/mirror.store";
+import { useNearbyPhonesStore } from "@/stores/nearbyPhones.store";
 import { useTimelineStripStore } from "@/stores/timelineStrip.store";
 import { useBindingHint } from "@/composables/useBindingHint";
 import IconAction from "@/shared/components/presentation/IconAction.vue";
@@ -11,11 +12,12 @@ import { shellIcons } from "@/shared/icons/shell-icons";
 const context = useActiveContextStore();
 const drawer = useDrawerStore();
 const mirrorStore = useMirrorStore();
+const nearby = useNearbyPhonesStore();
 const timelineStrip = useTimelineStripStore();
 const { keysOf } = useBindingHint();
 
 const mirrorEnabled = computed(
-  () => context.device?.status === "online" || context.target !== null,
+  () => context.device?.status === "online" || context.target !== null || nearby.phones.length > 0,
 );
 
 const screenLabel = computed(() => (mirrorStore.isOpen ? "Hide the screen" : "Show the screen"));

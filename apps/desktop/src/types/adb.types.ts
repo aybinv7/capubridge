@@ -99,6 +99,23 @@ export interface FileEntry {
   noAccess?: boolean;
 }
 
+export type MediaKind = "image" | "video";
+
+/** A picture or video as Android's media store indexed it; sizes are as displayed, rotation applied. */
+export interface MediaEntry {
+  id: number;
+  name: string;
+  kind: MediaKind;
+  durationMs: number | null;
+  width: number | null;
+  height: number | null;
+}
+
+export interface MediaRef {
+  id: number;
+  kind: MediaKind;
+}
+
 export interface DeviceFileContent {
   base64: string;
   size: number;

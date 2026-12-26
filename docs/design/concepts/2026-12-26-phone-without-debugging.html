@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sending to a phone with debugging off: options</title>
+    <style>
+      :root {
+        --app: #0f0f0f;
+        --surface: #161616;
+        --raised: #1c1c1c;
+        --cut: #111111;
+        --fg: #e8e8e8;
+        --muted: #b0b0b0;
+        --subtle: #8c8c8c;
+        --line: #1f1f1f;
+        --success: oklch(0.8 0.14 160);
+        --wait: oklch(0.82 0.12 80);
+        --bevel: inset 1px 1px 0 rgb(255 255 255 / 0.08), inset -1px -1px 0 rgb(255 255 255 / 0.05);
+        --well: inset 1px 1px 0 rgb(0 0 0 / 0.5), inset -1px -1px 0 rgb(255 255 255 / 0.04);
+        --settle: cubic-bezier(0, 1, 0.2, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        background: #0a0a0a;
+        color: var(--fg);
+        font:
+          13px/18px "IBM Plex Sans Variable",
+          "IBM Plex Sans",
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        user-select: none;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+      }
+      p {
+        margin: 0;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .segmented {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--cut);
+        box-shadow: var(--well);
+      }
+      .segmented button {
+        padding: 5px 12px;
+        border-radius: 7px;
+        color: var(--muted);
+      }
+      .segmented button[aria-pressed="true"] {
+        background: #242424;
+        color: var(--fg);
+        box-shadow: var(--bevel);
+      }
+      .solid {
+        padding: 6px 14px;
+        border-radius: 8px;
+        background: var(--fg);
+        color: var(--app);
+        font-weight: 600;
+      }
+      .quiet {
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: #242424;
+        box-shadow: var(--bevel);
+      }
+      .note {
+        max-width: 130ch;
+        min-height: 36px;
+        color: var(--muted);
+      }
+      .note b {
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .stage {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 16px;
+        min-height: 620px;
+      }
+      .desk {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .outside {
+        padding: 12px;
+        border-radius: 12px;
+        background: #20242a;
+      }
+      .outside h2 {
+        margin: 0 0 10px;
+        color: #aab4c0;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .file {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px;
+        border-radius: 8px;
+        cursor: grab;
+        touch-action: none;
+      }
+      .file:hover {
+        background: rgb(255 255 255 / 0.06);
+      }
+      .icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        color: rgb(255 255 255 / 0.9);
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .file small,
+      .sub {
+        display: block;
+        color: var(--subtle);
+        font-size: 11px;
+        line-height: 16px;
+      }
+      .notice {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border-radius: 16px;
+        background: #2d333b;
+        font-size: 12px;
+      }
+      .window {
+        position: relative;
+        display: grid;
+        grid-template: 40px minmax(0, 1fr) / 48px minmax(0, 1fr) 310px;
+        gap: 0 8px;
+        padding: 0 8px 8px;
+        overflow: hidden;
+        border-radius: 14px;
+        background: var(--app);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .title {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 6px;
+      }
+      .device {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 8px;
+      }
+      .device.hot,
+      .device:hover {
+        background: var(--raised);
+      }
+      .dot {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--success);
+      }
+      .asleep .dot.subject {
+        background: var(--wait);
+      }
+      .stranger .dot.subject {
+        background: var(--subtle);
+      }
+      .rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding-top: 6px;
+      }
+      .rail i {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #181818;
+      }
+      .panel {
+        position: relative;
+        min-width: 0;
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--bevel);
+      }
+      .empty {
+        height: 100%;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 4px;
+        padding: 24px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .column {
+        padding: 8px;
+      }
+      .wellbox {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--cut);
+        box-shadow: var(--well);
+      }
+      .phone {
+        position: relative;
+        width: 252px;
+        height: 530px;
+        padding: 4px;
+        border-radius: 32px;
+        background: #000;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+        transition: transform 300ms var(--settle);
+      }
+      .phone.near {
+        transform: translateY(-4px) scale(1.012);
+      }
+      .face {
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 96px 20px 18px;
+        overflow: hidden;
+        border-radius: 28px;
+        background: #141414;
+        text-align: center;
+      }
+      .face h1 {
+        margin: 0;
+        font-size: 17px;
+        line-height: 24px;
+        font-weight: 600;
+      }
+      .face .acts {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+        margin-top: 18px;
+      }
+      .face .foot {
+        margin-top: auto;
+        color: var(--subtle);
+        font-size: 11px;
+        line-height: 16px;
+      }
+      .face .foot u {
+        color: var(--muted);
+        text-underline-offset: 3px;
+      }
+      .mirror {
+        height: 100%;
+        border-radius: 28px;
+        background: linear-gradient(165deg, #20303f, #131a24 55%, #251d2b);
+      }
+      .ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .ring rect {
+        fill: none;
+        stroke: var(--fg);
+        stroke-width: 3;
+        width: calc(100% - 3px);
+        height: calc(100% - 3px);
+      }
+      .ring .track {
+        opacity: 0;
+        transition: opacity 150ms;
+      }
+      .near > .ring .track {
+        opacity: 0.8;
+      }
+      .busy > .ring .track {
+        opacity: 0.25;
+      }
+      .waiting > .ring .track {
+        opacity: 0.9;
+        stroke: var(--wait);
+        stroke-dasharray: 0.012 0.012;
+      }
+      .ring .fill {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        stroke-linecap: round;
+        opacity: 0;
+      }
+      .pill {
+        position: absolute;
+        z-index: 3;
+        top: 18px;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 224px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: var(--raised);
+        box-shadow:
+          0 0 0 1px #2a2a2a,
+          0 10px 28px rgb(0 0 0 / 0.4);
+        font-size: 12px;
+        line-height: 16px;
+        transform: translateX(-50%);
+      }
+      .qr {
+        padding: 10px;
+        border-radius: 14px;
+        background: #fff;
+      }
+      .qr svg {
+        display: block;
+        width: 150px;
+        height: 150px;
+      }
+      .shelf {
+        position: absolute;
+        z-index: 4;
+        inset: auto 64px 20px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 10px;
+        border-radius: 20px;
+        background: rgb(28 28 28 / 0.97);
+        box-shadow:
+          var(--bevel),
+          0 24px 60px rgb(0 0 0 / 0.6);
+        transform: translateY(calc(100% + 40px));
+        transition: transform 420ms var(--settle);
+      }
+      .shelf.on {
+        transform: none;
+      }
+      .spot {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        padding: 18px 10px 14px;
+        border-radius: 13px;
+        background: var(--cut);
+        text-align: center;
+        transition: transform 260ms var(--settle);
+      }
+      .spot.near {
+        transform: translateY(-4px);
+      }
+      .glyph {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 60px;
+        margin-bottom: 6px;
+        border-radius: 8px;
+        background: #060606;
+        box-shadow: 0 0 0 1.5px #4a4a4a;
+      }
+      .glyph.live {
+        background: linear-gradient(165deg, #33506a, #1b2533 55%, #3a2c43);
+      }
+      .glyph svg {
+        width: 22px;
+        height: 22px;
+      }
+      .menu {
+        position: absolute;
+        z-index: 4;
+        top: 40px;
+        left: 10px;
+        width: 330px;
+        padding: 8px;
+        border-radius: 14px;
+        background: var(--raised);
+        box-shadow:
+          var(--bevel),
+          0 24px 60px rgb(0 0 0 / 0.6);
+      }
+      .menu h2 {
+        margin: 8px 8px 4px;
+        color: var(--subtle);
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 10px;
+        border-radius: 10px;
+      }
+      .row > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .row.near {
+        background: #262626;
+      }
+      .ghost {
+        position: fixed;
+        z-index: 20;
+        top: 0;
+        left: 0;
+        padding: 6px;
+        border-radius: 12px;
+        background: rgb(32 32 32 / 0.94);
+        box-shadow: 0 12px 34px rgb(0 0 0 / 0.5);
+        pointer-events: none;
+      }
+      @media (max-width: 900px) {
+        .stage {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .window {
+          grid-template-columns: minmax(0, 1fr);
+          min-height: 620px;
+        }
+        .rail,
+        .workspace {
+          display: none;
+        }
+        .shelf {
+          inset-inline: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="segmented" id="options" role="group" aria-label="Option"></div>
+      <div class="segmented" id="states" role="group" aria-label="The phone is"></div>
+      <button class="solid" id="play">Play</button>
+    </div>
+    <p class="note" id="note" aria-live="polite"></p>
+
+    <div class="stage">
+      <div class="desk">
+        <section class="outside">
+          <h2>Windows Explorer</h2>
+          <div id="files"></div>
+        </section>
+        <section class="outside">
+          <h2>What the phone itself shows</h2>
+          <div id="phoneSide"></div>
+        </section>
+      </div>
+
+      <main class="window" id="window">
+        <div class="title">
+          <button class="device" id="device"></button>
+        </div>
+        <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <section class="panel workspace"><div class="empty" id="workspace"></div></section>
+        <section class="panel column">
+          <div class="wellbox"><div class="phone" id="phone"></div></div>
+        </section>
+        <div class="shelf" id="shelf"></div>
+        <div class="menu" id="menu" hidden></div>
+      </main>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const NAME = "Redmi Note 14";
+      const FILES = [
+        { name: "Trail.jpg", size: "1.9 MB", tint: "linear-gradient(160deg,#5d8aa8,#2f4a3c)" },
+        { name: "Demo.mp4", size: "38 MB", tint: "#5a4a78", label: "MP4" },
+        { name: "Notes.pdf", size: "240 KB", tint: "#84443f", label: "PDF" },
+      ];
+      const OPTIONS = {
+        place: {
+          name: "A. The phone keeps its place",
+          note: "<b>The phone stands where the mirrored screen would be.</b> No picture of its screen, but its name, how it is connected, and the same gesture: drop on the phone, the same ring fills. Nothing new to learn, and turning debugging on simply brings the screen back.",
+        },
+        shelf: {
+          name: "B. Shelf while dragging",
+          note: "<b>Start dragging a file anywhere over Capubridge and every phone you can send to rises from the bottom.</b> Best with several phones, and it works from any page. The rest of the time nothing shows that it exists.",
+        },
+        list: {
+          name: "C. Device menu",
+          note: "<b>The device menu gains a group for phones with debugging off.</b> Hold a file over the device name and the menu opens to drop on a row. Smallest change, but the hardest to find and the smallest target.",
+        },
+      };
+      const STATES = {
+        awake: "Reachable",
+        asleep: "Asleep",
+        stranger: "Without our helper",
+      };
+      let option = "place";
+      let state = "awake";
+      let run = 0;
+
+      const icon = (file) =>
+        `<span class="icon" style="background:${file.tint}">${file.label ?? ""}</span>`;
+      const ring = (radius) =>
+        `<svg class="ring" aria-hidden="true"><rect class="track" x="1.5" y="1.5" rx="${radius}" pathLength="1"/><rect class="fill" x="1.5" y="1.5" rx="${radius}" pathLength="1"/></svg>`;
+
+      function code() {
+        const size = 25;
+        const cells = [];
+        const corner = (x, y) =>
+          [
+            [0, 0],
+            [size - 7, 0],
+            [0, size - 7],
+          ].find(([cx, cy]) => x >= cx - 1 && x <= cx + 7 && y >= cy - 1 && y <= cy + 7);
+        for (let y = 0; y < size; y += 1) {
+          for (let x = 0; x < size; x += 1) {
+            const at = corner(x, y);
+            let on = ((x * 7 + y * 13 + x * y * 3) % 11) % 2 === 0;
+            if (at) {
+              const far = Math.max(Math.abs(x - at[0] - 3), Math.abs(y - at[1] - 3));
+              on = far === 3 || far <= 1;
+            }
+            if (on) cells.push(`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`);
+          }
+        }
+        return `<div class="qr"><svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Sample code">${cells.join("")}</svg></div>`;
+      }
+
+      const how = () =>
+        ({
+          awake: "Same Wi-Fi, debugging off",
+          asleep: "Asleep, last seen 20 minutes ago",
+          stranger: "Any phone on this Wi-Fi",
+        })[state];
+
+      function face() {
+        const title = state === "stranger" ? "Another phone" : NAME;
+        const actions =
+          state === "stranger"
+            ? '<button class="quiet">Choose files</button>'
+            : '<button class="quiet">Choose files</button><button class="quiet">Send what I copied</button>';
+        const foot =
+          state === "stranger"
+            ? "Drop files here to get a code its camera can scan"
+            : "<u>Turn on debugging</u> to see its screen";
+        return `<div class="face"><h1>${title}</h1><p class="sub"><span class="dot subject" style="display:inline-block;margin-right:6px"></span>${how()}</p><div class="acts">${actions}</div><p class="foot">${foot}</p></div>`;
+      }
+
+      function spots() {
+        const subject = state === "stranger" ? "Another phone" : NAME;
+        return `
+          <div class="spot"><span class="glyph live"></span><b>Pixel 9</b><span class="sub">USB, on screen now</span></div>
+          <div class="spot subject"><span class="glyph"></span><b>${state === "stranger" ? "New phone" : subject}</b><span class="sub">${state === "stranger" ? "Scan a code to receive" : how()}</span>${ring(12)}</div>
+          <div class="spot"><span class="glyph"></span><b>Galaxy A55</b><span class="sub">Same Wi-Fi, debugging off</span></div>`;
+      }
+
+      function menu() {
+        const subject =
+          state === "stranger"
+            ? `<div class="row subject"><span class="dot subject"></span><div>Another phone<span class="sub">Scan a code to receive</span></div>${ring(9)}</div>`
+            : `<div class="row subject"><span class="dot subject"></span><div>${NAME}<span class="sub">${how()}</span></div><button class="quiet">Send files</button>${ring(9)}</div>`;
+        return `<h2>With debugging</h2><div class="row"><span class="dot"></span><div>Pixel 9<span class="sub">USB</span></div></div><h2>Same Wi-Fi, debugging off</h2>${subject}`;
+      }
+
+      function phoneSide(kind, file) {
+        const words = {
+          idle:
+            state === "stranger"
+              ? "Nothing to install. The camera opens a page with a Download button."
+              : state === "asleep"
+                ? "Android put the helper to sleep. It answers again when the phone is used."
+                : "A quiet line in the notifications: Your computer can send here.",
+          coming: `${file?.name} is on its way`,
+          done:
+            state === "stranger"
+              ? `${file?.name} downloaded in the browser`
+              : `${file?.name} from your computer. Tap to open.`,
+        };
+        $("phoneSide").innerHTML =
+          kind === "idle"
+            ? `<p class="sub" style="color:#aab4c0">${words.idle}</p>`
+            : `<div class="notice">${icon(file)}<span>${words[kind]}</span></div>`;
+      }
+
+      function target() {
+        if (option === "shelf") return document.querySelector(".spot.subject");
+        if (option === "list") return document.querySelector(".row.subject");
+        return $("phone");
+      }
+
+      function render() {
+        run += 1;
+        document.querySelectorAll(".ghost").forEach((node) => node.remove());
+        $("options").innerHTML = Object.entries(OPTIONS)
+          .map(
+            ([id, item]) =>
+              `<button data-option="${id}" aria-pressed="${id === option}">${item.name}</button>`,
+          )
+          .join("");
+        $("states").innerHTML = Object.entries(STATES)
+          .map(
+            ([id, name]) =>
+              `<button data-state="${id}" aria-pressed="${id === state}">${name}</button>`,
+          )
+          .join("");
+        $("note").innerHTML = OPTIONS[option].note;
+        $("window").className = `window ${state}`;
+        $("files").innerHTML = FILES.map(
+          (file, index) =>
+            `<div class="file" data-index="${index}">${icon(file)}<span>${file.name}<small>${file.size}</small></span></div>`,
+        ).join("");
+        const inPlace = option === "place";
+        $("device").className = "device";
+        $("device").innerHTML = inPlace
+          ? `<span class="dot subject"></span>${state === "stranger" ? "No device" : NAME}`
+          : '<span class="dot"></span>Pixel 9';
+        $("workspace").innerHTML = inPlace
+          ? "<span>Inspecting apps needs debugging</span><span class='sub'>Sending files and text does not</span>"
+          : "<span>WebViews</span><span class='sub'>The page you are working on</span>";
+        $("phone").className = "phone";
+        $("phone").innerHTML = inPlace ? `${face()}${ring(30.5)}` : '<div class="mirror"></div>';
+        $("shelf").className = "shelf";
+        $("shelf").innerHTML = spots();
+        $("menu").hidden = true;
+        $("menu").innerHTML = menu();
+        phoneSide("idle");
+      }
+
+      function say(text, tick) {
+        const host = target();
+        if (option === "place") {
+          host.querySelector(".pill")?.remove();
+          if (text) {
+            host.insertAdjacentHTML(
+              "beforeend",
+              `<div class="pill">${tick ? '<span style="color:var(--success)">✓</span>' : ""}<span>${text}</span></div>`,
+            );
+          }
+          return;
+        }
+        const line = host.querySelector(".sub");
+        if (text) line.textContent = text;
+      }
+
+      const boxed = (node, x, y) => {
+        const box = node.getBoundingClientRect();
+        return x > box.left && x < box.right && y > box.top && y < box.bottom;
+      };
+
+      function hover(x, y) {
+        if (option === "shelf") $("shelf").classList.toggle("on", boxed($("window"), x, y));
+        if (option === "list" && boxed($("device"), x, y)) {
+          $("menu").hidden = false;
+          $("device").classList.add("hot");
+        }
+        const over = !(option === "list" && $("menu").hidden) && boxed(target(), x, y);
+        const before = target().classList.contains("near");
+        target().classList.toggle("near", over);
+        if (over !== before) {
+          say(
+            over
+              ? {
+                  awake: "Let go to send",
+                  asleep: "Let go, it waits for the phone",
+                  stranger: "Let go to get a code",
+                }[state]
+              : option === "place"
+                ? ""
+                : how(),
+          );
+        }
+        return over;
+      }
+
+      function makeGhost(file) {
+        const ghost = document.createElement("div");
+        ghost.className = "ghost";
+        ghost.innerHTML = icon(file);
+        document.body.append(ghost);
+        return ghost;
+      }
+      const spot = (x, y, rest) =>
+        `translate(${x}px, ${y}px) translate(-50%, -50%) ${rest ?? "rotate(-3deg)"}`;
+
+      async function fill(ms) {
+        const bar = target().querySelector(".fill");
+        await bar.animate(
+          [
+            { strokeDashoffset: 1, opacity: 1 },
+            { strokeDashoffset: 0, opacity: 1 },
+          ],
+          { duration: ms, easing: "ease-in-out" },
+        ).finished;
+        bar.animate(
+          [
+            { strokeDashoffset: 0, opacity: 1 },
+            { strokeDashoffset: 0, opacity: 0 },
+          ],
+          { duration: 600 },
+        );
+      }
+
+      async function send(file, ghost, x, y) {
+        const token = run;
+        const stale = () => token !== run;
+        const host = target();
+        const box = host.getBoundingClientRect();
+        host.classList.remove("near");
+        ghost
+          .animate(
+            [
+              { transform: spot(x, y), opacity: 1 },
+              {
+                transform: spot(box.left + box.width / 2, box.top + box.height / 2, "scale(0.2)"),
+                opacity: 0,
+              },
+            ],
+            { duration: 360, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "both" },
+          )
+          .finished.then(() => ghost.remove());
+        if (state === "asleep") {
+          host.classList.add("waiting");
+          say(`${file.name} is waiting`);
+          await wait(2400);
+          if (stale()) return;
+          host.classList.remove("waiting");
+        }
+        if (state === "stranger") {
+          await wait(360);
+          if (stale()) return;
+          if (option === "place") {
+            host.querySelector(".face").innerHTML =
+              `${code()}<p style="margin-top:12px">Scan with the phone's camera</p><p class="sub">${file.name}, ${file.size}. Works once.</p>`;
+            host.querySelector(".face").style.paddingTop = "110px";
+          } else {
+            const slot = host.querySelector(".glyph, .dot");
+            slot.outerHTML = code().replace('class="qr"', 'class="qr" style="zoom:0.55"');
+          }
+          say(option === "place" ? "" : "Scan with the phone's camera");
+          await wait(2600);
+          if (stale()) return;
+        }
+        host.classList.add("busy");
+        say(`Sending ${file.name}`);
+        phoneSide("coming", file);
+        await fill(1500);
+        if (stale()) return;
+        host.classList.remove("busy");
+        say(state === "stranger" ? `${file.name} was sent` : `${file.name} is in Downloads`, true);
+        phoneSide("done", file);
+        await wait(2600);
+        if (!stale()) render();
+      }
+
+      $("files").addEventListener("pointerdown", (event) => {
+        const tile = event.target.closest(".file");
+        if (!tile) return;
+        event.preventDefault();
+        render();
+        const file = FILES[Number(tile.dataset.index)];
+        const ghost = makeGhost(file);
+        const follow = (move) => {
+          ghost.style.transform = spot(move.clientX, move.clientY);
+          hover(move.clientX, move.clientY);
+        };
+        follow(event);
+        window.addEventListener("pointermove", follow);
+        window.addEventListener(
+          "pointerup",
+          (up) => {
+            window.removeEventListener("pointermove", follow);
+            if (hover(up.clientX, up.clientY)) void send(file, ghost, up.clientX, up.clientY);
+            else render();
+          },
+          { once: true },
+        );
+      });
+
+      async function glide(ghost, from, to, ms) {
+        const token = run;
+        const start = performance.now();
+        for (;;) {
+          const t = Math.min(1, (performance.now() - start) / ms);
+          const eased = 1 - (1 - t) ** 3;
+          const x = from.x + (to.x - from.x) * eased;
+          const y = from.y + (to.y - from.y) * eased;
+          if (token !== run) return null;
+          ghost.style.transform = spot(x, y);
+          hover(x, y);
+          if (t === 1) return { x, y };
+          await new Promise(requestAnimationFrame);
+        }
+      }
+      const middle = (node) => {
+        const box = node.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      };
+
+      $("play").addEventListener("click", async () => {
+        render();
+        const ghost = makeGhost(FILES[0]);
+        let at = middle(document.querySelector(".file"));
+        if (option === "list") at = await glide(ghost, at, middle($("device")), 700);
+        if (at && option === "shelf") {
+          at = await glide(ghost, at, middle($("window")), 600);
+          await wait(420);
+        }
+        if (at) at = await glide(ghost, at, middle(target()), 700);
+        await wait(350);
+        if (at && document.body.contains(ghost)) void send(FILES[0], ghost, at.x, at.y);
+      });
+      $("options").addEventListener("click", (event) => {
+        option = event.target.dataset.option ?? option;
+        render();
+      });
+      $("states").addEventListener("click", (event) => {
+        state = event.target.dataset.state ?? state;
+        render();
+      });
+      $("device").addEventListener("click", () => {
+        if (option === "list") $("menu").hidden = !$("menu").hidden;
+      });
+      render();
+    </script>
+  </body>
+</html>

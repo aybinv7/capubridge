@@ -3,6 +3,7 @@ export * from "@/runtime/ipc/contract";
 export * from "@/runtime/ipc/effect";
 export * from "@/runtime/ipc/error";
 export * from "@/runtime/ipc/events";
+export * from "@/runtime/ipc/fileDrops";
 export type * from "@/runtime/ipc/contracts/common";
 export type * from "@/runtime/ipc/contracts/connection";
 export type * from "@/runtime/ipc/contracts/device";
