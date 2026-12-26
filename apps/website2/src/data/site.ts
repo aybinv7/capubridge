@@ -2,6 +2,8 @@ export const REPO_URL = "https://github.com/aybinv7/capubridge";
 export const DOCS_URL = `${REPO_URL}#readme`;
 export const ISSUES_URL = `${REPO_URL}/issues`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
+/** Always the newest release: each one carries the phone app under this name. */
+export const PHONE_APP_URL = `${RELEASES_URL}/latest/download/capubridge-android.apk`;
 
 export interface NavLink {
   label: string;
@@ -15,6 +17,7 @@ export const navLinks: NavLink[] = [
   { label: "How it works", href: "#how" },
   { label: "Capabilities", href: "#capabilities" },
   { label: "Only here", href: "#flagships" },
+  { label: "Phone app", href: "#phone" },
 ];
 
 export const footerGroups: { title: string; links: NavLink[] }[] = [
@@ -23,6 +26,7 @@ export const footerGroups: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Capabilities", href: "#capabilities" },
       { label: "Only here", href: "#flagships" },
+      { label: "Phone app", href: "#phone" },
       { label: "Download", href: "#download" },
     ],
   },
@@ -55,5 +59,6 @@ export const sectionMarks: SectionMark[] = [
   { id: "how", index: "02", label: "How it works" },
   { id: "capabilities", index: "03", label: "Capabilities" },
   { id: "flagships", index: "04", label: "Only here" },
-  { id: "download", index: "05", label: "Download" },
+  { id: "phone", index: "05", label: "Phone app" },
+  { id: "download", index: "06", label: "Download" },
 ];

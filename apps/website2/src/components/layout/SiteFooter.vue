@@ -42,7 +42,7 @@ import { footerGroups } from "@/data/site";
       <div
         class="mt-12 flex flex-col gap-3 border-t border-[var(--rule)] pt-6 font-mono text-[11px] tracking-[0.08em] text-[var(--ink-3)] sm:flex-row sm:items-center sm:justify-between"
       >
-        <p>MIT licensed · Requires ADB in PATH</p>
+        <p>MIT licensed · ADB included on Windows</p>
         <ThreadLink href="#top">Back to top ↑</ThreadLink>
       </div>
     </div>

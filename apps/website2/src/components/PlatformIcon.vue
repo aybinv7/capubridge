@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PlatformKey } from "@/composables/useReleaseDownloads";
 
-defineProps<{ platform: PlatformKey }>();
+defineProps<{ platform: PlatformKey | "android" }>();
 </script>
 
 <template>
@@ -26,6 +26,18 @@ defineProps<{ platform: PlatformKey }>();
   >
     <path
       d="M3 5.4 10.35 4.4v7.1H3V5.4zm0 13.2 7.35 1V12.5H3v6.1zM11.2 4.28 21 3v8.5h-9.8V4.28zM21 12.5V21l-9.8-1.28V12.5H21z"
+    />
+  </svg>
+
+  <!-- Android -->
+  <svg
+    v-else-if="platform === 'android'"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path
+      d="M17.2 9.6l1.7-3a.5.5 0 0 0-.9-.5l-1.8 3.1A10.7 10.7 0 0 0 12 8.3c-1.5 0-2.9.3-4.2.9L6 6.1a.5.5 0 0 0-.9.5l1.7 3A9.6 9.6 0 0 0 2 17.5h20a9.6 9.6 0 0 0-4.8-7.9zM7.3 14.7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9.4 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"
     />
   </svg>
 
